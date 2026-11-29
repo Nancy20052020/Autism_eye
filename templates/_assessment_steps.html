@@ -1,0 +1,11 @@
+<nav class="assessment-steps" aria-label="Assessment progress">
+    <ol>
+        {% for label in ('Setup', 'Round 1', 'Round 2', 'Results') %}
+            <li{% if loop.index == assessment_step %} aria-current="step"{% elif loop.index < assessment_step %} class="step-done"{% endif %}>
+                <span class="assessment-step-marker" aria-hidden="true">{{ '✓' if loop.index < assessment_step else loop.index }}</span>
+                <span>{{ label }}</span>
+                {% if loop.index < assessment_step %}<span class="visually-hidden"> completed</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

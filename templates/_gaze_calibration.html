@@ -1,12 +1,14 @@
-<div class="setup-notice">
-    <h4>Calibrate your gaze</h4>
-    <p>Sit in good light and keep your head still. Look at each dot before clicking it.</p>
-    <button class="setup-btn" type="button">Start calibration</button>
-</div>
-<dialog id="gaze-calibration" aria-label="Gaze calibration">
-    <div class="gaze-calibration-controls">
-        <p id="gaze-calibration-feedback" role="status"></p>
-        <button id="gaze-cancel" type="button">Cancel</button>
+<dialog id="gaze-calibration" aria-labelledby="gaze-calibration-title">
+    <header class="gaze-calibration-controls">
+        <div>
+            <h2 id="gaze-calibration-title">Calibrate your gaze</h2>
+            <p>Look directly at each dot. Click it twice before following the next one.</p>
+            <p id="gaze-calibration-feedback" role="status"></p>
+        </div>
+        <div id="gaze-calibration-preview" aria-hidden="true"></div>
+        <button id="gaze-cancel" type="button" class="button button-outline">Cancel</button>
+    </header>
+    <div class="gaze-calibration-stage">
+        <button id="gaze-target" type="button" aria-label="Record calibration point" autofocus></button>
     </div>
-    <button id="gaze-target" type="button" aria-label="Record calibration point"></button>
 </dialog>

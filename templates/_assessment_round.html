@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Round {{ round_number }} · Autism Eye</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assessment-round.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/webgazer@3.5.3/dist/webgazer.js"
+            integrity="sha384-N9TfYQEjUGiaDcITkzB/MtVHEfF2JtTWCwHG8NUhjOSvJ8zObGwfebHUFLBS+4Rb" crossorigin="anonymous"></script>
+    <script defer src="{{ url_for('static', filename='gaze.js') }}"></script>
+</head>
+<body class="round-page">
+    {% include '_site_header.html' %}
+    <main class="round-workspace page-width" data-round="round{{ round_number }}"
+          data-submit-url="{{ url_for('submit_times') }}" data-next-url="{{ url_for(next_endpoint) }}">
+        {% include '_assessment_steps.html' %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-messages" role="status">
+                    {% for category, message in messages %}
+                        <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <header class="round-heading">
+            <h1>Round {{ round_number }}</h1>
+            <p>Calibrate your camera, then look at both images naturally. Keep your head still while moving your eyes.</p>
+        </header>
+
+        <div class="round-layout">
+            <section class="round-images" aria-label="Images and gaze timings">
+                {% for image_path in image_paths %}
+                    <figure class="gaze-card" id="image{{ loop.index }}-wrapper">
+                        <div class="gaze-image">
+                            <img id="image{{ loop.index }}" src="{{ url_for('static', filename=image_path) }}" alt="Assessment image {{ 'A' if loop.first else 'B' }}">
+                        </div>
+                        <figcaption class="gaze-caption">
+                            <div><strong>Image {{ 'A' if loop.first else 'B' }}</strong><span class="gaze-indicator" aria-hidden="true">Gaze detected</span></div>
+                            <span id="image{{ loop.index }}-time" class="gaze-time">0.0s</span>
+                        </figcaption>
+                    </figure>
+                {% endfor %}
+            </section>
+            <aside class="round-camera" aria-labelledby="camera-heading">
+                <h2 id="camera-heading">Camera and gaze</h2>
+                <div class="round-camera-frame" id="round-camera-preview" aria-hidden="true">
+                    <span class="camera-symbol"></span>
+                </div>
+                <p class="tracking-status status-inactive" role="status">Ready to calibrate</p>
+                <button class="button button-outline setup-btn" type="button">Start calibration</button>
+                <p class="camera-note">Video stays in your browser. Only gaze timings are sent to the app.</p>
+            </aside>
+        </div>
+
+        <section class="round-actions" aria-label="Finish this round">
+            <div class="recording-progress">
+                <label for="gaze-progress">Recorded gaze time: <span id="recorded-time">0.0s</span></label>
+                <progress id="gaze-progress" value="0" max="1"></progress>
+                <p id="submit-hint" role="status">Calibrate first, then record at least one second of gaze.</p>
+            </div>
+            <button class="button button-primary submit-btn" type="button" aria-describedby="submit-hint" disabled>
+                {{ submit_label }} <span aria-hidden="true">→</span>
+            </button>
+        </section>
+        <p class="round-error" id="submit-error" role="alert" hidden></p>
+        <noscript><p class="round-error">Enable JavaScript to use eye tracking.</p></noscript>
+        {% include '_gaze_calibration.html' %}
+    </main>
+</body>
+</html>

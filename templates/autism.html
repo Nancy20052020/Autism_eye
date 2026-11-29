@@ -3,57 +3,71 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Before you begin · Autism Eye</title>
+    <title>Assessment setup · Autism Eye</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+    <script src="{{ url_for('static', filename='setup.js') }}" defer></script>
 </head>
 <body class="prep-page">
     {% include '_site_header.html' %}
-    <main class="prep page-width">
-        <div class="prep-copy">
-            <a class="text-link" href="{{ url_for('home') }}">← Back to home</a>
+    <main class="setup-page page-width">
+        {% set assessment_step = 1 %}
+        {% include '_assessment_steps.html' %}
+        <header class="setup-intro">
             <h1>Before you <em>begin</em></h1>
-            <p>There are two rounds. In each one, look at the images naturally and submit when you’re ready.</p>
-            <ul class="prep-list">
-                <li>Use Chrome or Edge and allow camera access when prompted.</li>
-                <li>Sit in good light with your face centered in the camera.</li>
-                <li>Select Start calibration in each round. Look directly at each dot before clicking it.</li>
-            </ul>
-            {% if config.SECRET_KEY %}
-                <form class="assessment-choice" method="post" action="{{ url_for('autism') }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <fieldset>
-                        <legend>Choose how to score your assessment</legend>
-                        <label class="mode-choice">
-                            <input type="radio" name="mode" value="time" {% if mode == 'time' %}checked{% endif %} required>
-                            <span><strong>Timing rules</strong><small>Compare the time spent looking at each image.</small></span>
-                        </label>
-                        <label class="mode-choice">
-                            <input type="radio" name="mode" value="model" {% if mode == 'model' %}checked{% endif %} required>
-                            <span><strong>Keras model</strong><small>Score your gaze timings with a trained model. The first download may take a minute.</small></span>
-                        </label>
-                    </fieldset>
-                    {% if mode_error %}<p class="mode-error" role="alert">{{ mode_error }}</p>{% endif %}
-                    <button class="button button-primary" type="submit">Start round 1 <span aria-hidden="true">→</span></button>
-                    <p class="mode-status" role="status" hidden>Preparing the model. Please keep this page open.</p>
-                </form>
-                <script>
-                    document.querySelector('.assessment-choice').addEventListener('submit', event => {
-                        const form = event.currentTarget;
-                        if (form.elements.mode.value === 'model') {
-                            form.querySelector('.mode-status').hidden = false;
-                        }
-                        form.querySelector('button[type="submit"]').disabled = true;
-                    });
-                </script>
-            {% else %}
-                <a class="button button-primary" href="{{ url_for('round1') }}">Start round 1 <span aria-hidden="true">→</span></a>
-            {% endif %}
+            <p>Calibrate your gaze, then look naturally at a pair of images in each round.</p>
+        </header>
+
+        <div class="setup-grid">
+            <section class="setup-camera" aria-labelledby="camera-title">
+                <div class="camera-preview" data-camera-preview>
+                    <video id="setup-camera-video" autoplay playsinline muted hidden aria-label="Your live camera preview"></video>
+                    <div class="camera-placeholder" aria-hidden="true">
+                        <span class="camera-icon"></span>
+                        <span>Camera preview</span>
+                    </div>
+                    <span class="camera-frame" aria-hidden="true"></span>
+                </div>
+                <div class="camera-body">
+                    <h2 id="camera-title">Check your camera</h2>
+                    <p>Face the light and position your eyes inside the guide. Your camera video stays in this browser.</p>
+                    <div class="camera-controls">
+                        <button class="button button-outline" id="camera-check" type="button" hidden>Check camera</button>
+                        <span id="camera-status" class="camera-status" role="status">Optional</span>
+                    </div>
+                    <noscript><p>Turn on JavaScript to preview your camera.</p></noscript>
+                </div>
+            </section>
+
+            <section class="setup-scoring" aria-labelledby="scoring-title">
+                <h2 id="scoring-title">Choose a scoring method</h2>
+                <p>Both methods use the time you spend looking at each image.</p>
+                {% if config.SECRET_KEY %}
+                    <form class="assessment-choice" method="post" action="{{ url_for('autism') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <fieldset>
+                            <legend class="visually-hidden">Scoring method</legend>
+                            <label class="mode-choice">
+                                <input type="radio" name="mode" value="time" {% if mode == 'time' %}checked{% endif %} required>
+                                <span><strong>Timing rules</strong><small>Analyze viewing times with built-in rules.</small></span>
+                            </label>
+                            <label class="mode-choice">
+                                <input type="radio" name="mode" value="model" {% if mode == 'model' %}checked{% endif %} required>
+                                <span><strong>Keras model</strong><small>Score your timings with a trained model. The first use downloads the model.</small></span>
+                            </label>
+                        </fieldset>
+                        {% if mode_error %}<p class="mode-error" role="alert">{{ mode_error }}</p>{% endif %}
+                        <div class="setup-actions">
+                            <button class="button button-primary" type="submit">Start round 1 <span aria-hidden="true">→</span></button>
+                            <a class="text-link" href="{{ url_for('sample_results') }}">View a sample report <span aria-hidden="true">→</span></a>
+                        </div>
+                        <p class="mode-status" role="status" hidden>Preparing the model. Please keep this page open.</p>
+                    </form>
+                {% else %}
+                    <p class="mode-error">Assessment setup requires a session key. You can still explore the sample report.</p>
+                    <a class="button button-outline" href="{{ url_for('sample_results') }}">View a sample report <span aria-hidden="true">→</span></a>
+                {% endif %}
+            </section>
         </div>
-        <aside class="prep-aside">
-            <h2>Two short rounds</h2>
-            <p>The activity records how long you look at each image. Your results show a comparison of both rounds.</p>
-            <p>This activity is for learning and awareness. It cannot diagnose autism.</p>
-        </aside>
     </main>
 </body>
 </html>

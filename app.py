@@ -15,6 +15,7 @@ import time
 import numpy as np
 import json
 import logging
+import math
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -45,7 +46,7 @@ if ON_VERCEL:
 
 @app.before_request
 def require_session_configuration():
-    public_page = request.method in ('GET', 'HEAD') and request.endpoint in (None, 'home', 'autism', 'static')
+    public_page = request.method in ('GET', 'HEAD') and request.endpoint in (None, 'home', 'autism', 'sample_results', 'static')
     if not app.secret_key and not public_page:
         return render_template('setup_required.html'), 503
 
@@ -452,8 +453,13 @@ def submit_times():
                 "accuracy": 65
             }), 400
 
-        image1_time = float(data.get('image1_time', 0) or 0)
-        image2_time = float(data.get('image2_time', 0) or 0)
+        try:
+            image1_time = float(data.get('image1_time', 0) or 0)
+            image2_time = float(data.get('image2_time', 0) or 0)
+            if not all(math.isfinite(value) and value >= 0 for value in (image1_time, image2_time)):
+                raise ValueError()
+        except (TypeError, ValueError, OverflowError):
+            return jsonify(status='error', message='Viewing times must be finite, nonnegative numbers.'), 400
 
         round_result = {
             "image1_time": image1_time,
@@ -509,6 +515,21 @@ def submit_times():
         }), 500
 
 
+@app.get('/sample-results')
+def sample_results():
+    round1 = {'image1_time': 6.8, 'image2_time': 4.2}
+    round2 = {'image1_time': 4.6, 'image2_time': 7.1}
+    _, probability, _, _ = predict_autism_simple(round1, round2)
+    return render_template(
+        'result.html',
+        is_demo=True,
+        round1=round1,
+        round2=round2,
+        probability=round(probability * 100, 2),
+        model_used=False,
+    )
+
+
 @app.route('/result')
 @csrf.exempt
 def result():
@@ -516,10 +537,7 @@ def result():
         results = load_results()
         if 'round1' not in results or 'round2' not in results:
             flash("Please complete both rounds first.", "error")
-            return redirect(url_for('round1'))
-
-        round1_result = results['round1']['result']
-        round2_result = results['round2']['result']
+            return redirect(url_for('round2' if 'round1' in results else 'round1'))
 
         combined_features = preprocess_eye_data(
             results['round1']['image1_time'],
@@ -530,19 +548,16 @@ def result():
             ],
         )
 
-        final_prediction, final_probability, final_confidence, final_accuracy, model_used = predict_autism_with_model(
+        _, final_probability, final_confidence, final_accuracy, model_used = predict_autism_with_model(
             combined_features, results['round1'], results['round2']
         )
 
         if final_probability > 0.7:
             final_result = "High Possibility of Autism"
-            result_class = "high-risk"
         elif final_probability > 0.4:
             final_result = "Moderate Possibility of Autism"
-            result_class = "moderate-risk"
         else:
             final_result = "Low Possibility of Autism"
-            result_class = "low-risk"
 
         username = session.get('username')
         if not results.get('saved'):
@@ -551,53 +566,18 @@ def result():
                 results['saved'] = True
                 store_results(results)
 
-        detailed_results = {
-            'final_result': final_result,
-            'result_class': result_class,
-            'probability': round(final_probability * 100, 2),
-            'confidence': round(final_confidence * 100, 2),
-            'accuracy': round(final_accuracy * 100, 2),
-            'round1': results['round1'],
-            'round2': results['round2'],
-            'model_used': model_used,
-            'recommendations': get_recommendations(final_probability),
-            'individual_predictions': {
-                'round1': round1_result,
-                'round2': round2_result
-            }
-        }
-
-        return render_template('result.html', **detailed_results)
+        return render_template(
+            'result.html',
+            probability=round(final_probability * 100, 2),
+            round1=results['round1'],
+            round2=results['round2'],
+            model_used=model_used,
+        )
 
     except Exception as e:
         logger.error(f"Error in result route: {e}")
         flash("An error occurred while processing results.", "error")
         return redirect(url_for('home'))
-
-
-def get_recommendations(probability):
-
-    if probability > 0.7:
-        return [
-            "Consider consulting with a healthcare professional for further evaluation.",
-            "Early intervention programs may be beneficial.",
-            "Connect with autism support groups in your community.",
-            "Keep a detailed log of behaviors and patterns to discuss with professionals."
-        ]
-    elif probability > 0.4:
-        return [
-            "Monitor development and behaviors over time.",
-            "Consider discussing concerns with a pediatrician or family doctor.",
-            "Look into developmental screening tools and assessments.",
-            "Stay informed about autism spectrum characteristics."
-        ]
-    else:
-        return [
-            "Continue regular developmental monitoring.",
-            "Maintain open communication about any concerns.",
-            "Support continued healthy development through play and interaction.",
-            "Stay aware of developmental milestones."
-        ]
 
 
 @app.route('/')

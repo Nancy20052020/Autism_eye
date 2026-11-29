@@ -40,7 +40,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .text-link span { margin-left: 4px; }
 
 .home-hero { display: grid; grid-template-columns: 1fr 1.04fr; align-items: center; gap: clamp(28px, 5vw, 90px); padding-block: clamp(40px, 5.5vw, 88px); }
-.eyebrow { color: var(--purple); font-size: .76rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
 .home-hero h1, .prep h1 { font: 400 clamp(4rem, 7.6vw, 8.3rem)/.91 var(--serif); letter-spacing: -.035em; margin: 15px 0 23px; }
 .home-hero h1 em, .prep h1 em { color: var(--purple); }
 .hero-summary, .prep-copy > p { max-width: 41ch; font-size: clamp(1rem, 1.4vw, 1.17rem); line-height: 1.65; color: var(--muted); }
@@ -53,22 +52,19 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .focus-frame::after { content: ''; position: absolute; inset: 0; background: inherit; background-size: 1px 15%; }
 
 .method { background: var(--lavender); padding-block: clamp(29px, 3.5vw, 55px); }
-.method h2, .about-panel h2, .prep-aside h2 { font: 400 clamp(2.7rem, 4vw, 4.2rem)/1 var(--serif); margin: 0 0 22px; }
+.method h2, .about-panel h2 { font: 400 clamp(2.7rem, 4vw, 4.2rem)/1 var(--serif); margin: 0 0 22px; }
 .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; list-style: none; margin: 0; padding: 0; }
 .method-grid li { display: flex; align-items: flex-start; gap: 14px; border-top: 1px solid #c7b6cf; padding-top: 17px; }
 .step-number { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border: 1px solid #bea8c8; border-radius: 50%; color: var(--deep-purple); font-size: .8rem; font-weight: 700; }
 .method-grid h3 { margin: 0 0 5px; font-size: 1rem; }
-.method-grid p, .about-panel p, .prep-aside p { margin: 0; color: var(--muted); line-height: 1.6; }
+.method-grid p, .about-panel p { margin: 0; color: var(--muted); line-height: 1.6; }
 .about-panel { padding-block: clamp(38px, 6vw, 90px); display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.about-panel p + p, .prep-aside p + p { margin-top: 1em; }
+.about-panel p + p { margin-top: 1em; }
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-block: 23px; border-top: 1px solid var(--line); }
 .site-footer > a:last-child { font-weight: 700; font-size: .88rem; }
 
 .prep { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(28px, 6vw, 100px); align-items: center; padding-block: clamp(42px, 8vw, 110px); }
 .prep h1 { font-size: clamp(3.8rem, 7vw, 7rem); margin-top: 28px; }
-.prep-list { display: grid; gap: 14px; padding-left: 22px; line-height: 1.55; margin-block: 26px; }
-.prep-list li::marker { color: var(--purple); }
-.prep-aside { background: var(--lavender); border: 1px solid var(--line); padding: clamp(24px, 4.5vw, 65px); border-radius: 10px 60px 10px 10px; }
 
 .flash-messages { list-style: none; padding: 0; }
 .flash-messages li { background: #e9efda; color: #2b3d23; border-radius: 7px; margin: 10px 0; padding: 10px 15px; }
@@ -108,35 +104,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .account-card a { color: var(--purple); font-weight: 700; text-underline-offset: 3px; }
 .account-card .form-errors { background: #f9e4e3; color: #713832; padding: 12px 12px 12px 30px; border-radius: 7px; }
 
-.assessment-page { background: var(--paper); color: var(--ink); padding: 0; font-family: var(--sans); }
-.assessment-page .container { width: min(100% - 36px, 1200px); margin: 20px auto 32px; padding: clamp(16px, 3.8vw, 40px); background: #fffdfa; border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
-.assessment-page h1 { color: var(--ink); font: 400 clamp(3rem, 6vw, 5.3rem)/1 var(--serif); margin: 5px 0 20px; }
-.assessment-page .round-info, .assessment-page .instructions, .assessment-page .setup-notice, .assessment-page .recommendations { color: var(--ink); background: var(--lavender); border-color: #b9a3c5; }
-.assessment-page .round-info h3, .assessment-page .setup-notice h4, .assessment-page .recommendations h3 { color: var(--deep-purple); }
-.assessment-page .tracking-status { position: static; width: fit-content; max-width: calc(100% - 36px); margin: 18px auto 0; background: var(--deep-purple); }
-.assessment-page .tracking-status.status-active { background: #345744; }
-.assessment-page .tracking-status.status-inactive { background: #665c6e; }
-.assessment-page .round-badge, .assessment-page .progress-fill { background: var(--purple); }
-.assessment-page .stat-card, .assessment-page .round-card { background: var(--paper); border-color: var(--line); }
-.assessment-page .stat-value, .assessment-page .round-stat-value { color: var(--deep-purple); }
-.assessment-page .stat-label, .assessment-page .round-stat-label { color: var(--muted); }
-.assessment-page .setup-btn, .assessment-page .submit-btn:not(:disabled), .assessment-page .btn-primary { background: var(--lime); color: var(--ink); border: 1px solid #b8c77a; box-shadow: none; }
-.assessment-page .btn-secondary { background: var(--deep-purple); color: white; }
-.assessment-page .image-wrapper { min-width: 0; }
-.assessment-page .image-wrapper img { max-width: 100%; }
-.assessment-page .result-header { padding: clamp(16px, 4vw, 32px); }
-.assessment-page .result-header h2 { font: 400 clamp(2.3rem, 5vw, 4rem)/1 var(--serif); }
-.assessment-page .high-risk { background: #843d50; }
-.assessment-page .moderate-risk { background: #805029; }
-.assessment-page .low-risk { background: #3b6053; }
-.assessment-page .stats-grid, .assessment-page .stats-container { grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); }
-.assessment-page .action-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.assessment-page .action-buttons .btn { margin: 0; }
-@media (max-width: 680px) {
-    .assessment-page .images-container { gap: 10px; }
-    .assessment-page .stat-card { padding: 12px 8px; }
-}
-
 #gaze-calibration { width: 100%; max-width: none; height: 100%; max-height: none; inset: 0; margin: 0; border: 0; padding: 0; background: var(--paper); color: var(--ink); }
 #gaze-calibration::backdrop { background: var(--paper); }
 .gaze-calibration-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; }
@@ -155,3 +122,47 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .assessment-choice button:disabled { cursor: wait; opacity: .72; }
 .mode-error { border-radius: 7px; padding: 10px 14px; background: #f9e4e3; color: #713832; }
 .mode-status { color: var(--muted); }
+
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.assessment-steps { padding-block: 10px; border-bottom: 1px solid var(--line); }
+.assessment-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 620px; list-style: none; margin: 0; padding: 0; }
+.assessment-steps li { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: .875rem; font-weight: 600; }
+.assessment-step-marker { flex: 0 0 26px; display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; background: #eee8ee; color: var(--purple); font-size: .77rem; }
+.assessment-steps [aria-current="step"] { color: var(--deep-purple); font-weight: 700; }
+.assessment-steps [aria-current="step"] .assessment-step-marker { background: var(--deep-purple); color: white; }
+.assessment-steps .step-done .assessment-step-marker { background: var(--lime); color: #313421; }
+
+.setup-page { max-width: 1120px; padding-block: 22px 68px; }
+.setup-intro { margin-block: clamp(26px, 4vw, 44px) clamp(20px, 3vw, 34px); }
+.setup-intro h1 { font: 400 clamp(3.2rem, 6.4vw, 6.3rem)/.92 var(--serif); letter-spacing: -.035em; margin: 0 0 14px; }
+.setup-intro h1 em { color: var(--purple); }
+.setup-intro p, .setup-scoring > p, .camera-body > p { color: var(--muted); line-height: 1.55; margin: 0; }
+.setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(16px, 3vw, 32px); align-items: stretch; }
+.setup-camera, .setup-scoring { border: 1px solid var(--line); background: #fffdfa; border-radius: 12px; overflow: hidden; }
+.setup-camera h2, .setup-scoring h2 { font: 400 clamp(2rem, 3.5vw, 2.85rem)/1 var(--serif); margin: 0 0 8px; }
+.setup-scoring { padding: clamp(18px, 3vw, 32px); }
+.setup-scoring > p { margin-bottom: 18px; }
+.camera-preview { position: relative; display: grid; place-items: center; min-height: 175px; aspect-ratio: 2.1; overflow: hidden; color: #eae1ee; background: radial-gradient(ellipse at 50% 40%, #674e73, #32213e 75%); }
+.camera-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); background: #211628; }
+.camera-placeholder { display: grid; justify-items: center; gap: 9px; font-size: .8rem; }
+.camera-on .camera-placeholder { visibility: hidden; }
+.camera-frame { position: absolute; inset: 18% 30%; pointer-events: none; background: linear-gradient(currentColor,currentColor) top left, linear-gradient(currentColor,currentColor) top right, linear-gradient(currentColor,currentColor) bottom left, linear-gradient(currentColor,currentColor) bottom right; background-repeat: no-repeat; background-size: 14px 1px; }
+.camera-frame::after { content: ''; position: absolute; inset: 0; background: inherit; background-size: 1px 14px; }
+.camera-icon { position: relative; width: 29px; height: 20px; border: 1.5px solid currentColor; border-radius: 4px; }
+.camera-icon::after { content: ''; position: absolute; left: 100%; top: 4px; width: 9px; height: 10px; border: 1.5px solid currentColor; border-radius: 0 2px 2px 0; transform: skewY(-25deg); }
+.camera-body { padding: clamp(16px, 2.4vw, 25px); }
+.camera-controls, .setup-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 15px; margin-top: 15px; }
+.camera-controls button { font: 700 .875rem var(--sans); padding: 9px 13px; background: #fffdfa; cursor: pointer; }
+.camera-controls button:hover { background: var(--lavender); }
+.camera-controls button[hidden] { display: none; }
+.camera-status { font-size: .875rem; color: var(--muted); }
+.camera-on + .camera-body .camera-status { color: #345744; font-weight: 700; }
+
+@media (max-width: 740px) {
+    .setup-grid { grid-template-columns: 1fr; }
+    .camera-preview { max-height: 230px; }
+}
+@media (max-width: 430px) {
+    .assessment-steps li { gap: 4px; font-size: .75rem; }
+    .assessment-step-marker { flex-basis: 19px; inline-size: 19px; block-size: 19px; font-size: .7rem; }
+}
