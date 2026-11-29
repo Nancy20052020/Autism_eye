@@ -24,17 +24,32 @@ py -3 -m venv .venv
 .venv\Scripts\python.exe app.py
 ```
 
-An internet connection is needed to install packages and load the browser's eye-tracking assets. To use an existing MySQL database, explicitly set `DB_HOST` and the other database variables before starting the app. Password-reset email requires optional SMTP settings. The local assessment uses the built-in rule-based estimate unless a TensorFlow model is configured.
+An internet connection is needed to install packages and load the browser's eye-tracking assets. To use an existing MySQL database, explicitly set `DB_HOST` and the other database variables before starting the app. Password-reset email requires optional SMTP settings.
 
 ## How a test runs
 
 1. Sign up or continue as a guest from the home page.
-2. Choose **Start Test**, then Round 1.
+2. Choose **Start assessment**, then **Start round 1**.
 3. Click **Start calibration** and allow the camera. Keep your head still, look at each dot, and click it twice. Look at both images, then submit.
 4. Calibrate again in Round 2, view both images, and submit. If the image indicator consistently follows the wrong image, improve the lighting or reposition your camera and select **Recalibrate**.
 5. The result page shows a low, moderate, or high possibility, plus the time spent on each image.
 
-Use Chrome or Edge. The eye tracker runs in the browser with WebGazer and MediaPipe assets served by jsDelivr. Camera access requires HTTPS or localhost.
+Use Chrome or Edge. Camera access requires HTTPS or localhost.
+
+## Models and scoring
+
+- **Gaze tracking** uses WebGazer 3.5.3 and a pretrained MediaPipe Face Mesh model in the browser. Face Mesh detects facial landmarks, and WebGazer fits a gaze regression from the calibration clicks. The app sends the time spent on each image to Flask. Webcam frames stay in the browser.
+- **Assessment scoring** uses built-in rules based on the viewing times from both rounds by default. The repository does not include a trained autism assessment model, and `start.cmd` does not install TensorFlow. The displayed scores are educational estimates. The app's accuracy figures are preset values rather than measured validation results.
+
+The optional Keras scoring path needs a compatible trained model that accepts a batch of 20 timing features and returns a scalar score per example. If you already have one, install TensorFlow in the project's virtual environment and set `MODEL_PATH` in the same Command Prompt before starting the app:
+
+```cmd
+.venv\Scripts\python.exe -m pip install tensorflow
+set "MODEL_PATH=C:\path\to\autism_eye_model.h5"
+start.cmd
+```
+
+You can also place the model at `autism_eye_model.h5` beside `app.py` to use the default path. If the model is missing or loading or prediction fails, the app uses the built-in rules.
 
 ## Pages
 
