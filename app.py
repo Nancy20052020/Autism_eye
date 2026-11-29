@@ -97,8 +97,13 @@ def get_assessment_model():
 
         try:
             loaded = keras.models.load_model(path, compile=False, safe_mode=True)
-            if len(loaded.inputs) != 1 or tuple(loaded.inputs[0].shape)[1:] != (FEATURE_COUNT,):
-                raise ValueError(f"The model must accept {FEATURE_COUNT} timing features per example.")
+            input_shapes = [tuple(tensor.shape) for tensor in loaded.inputs]
+            if len(input_shapes) != 1 or input_shapes[0][1:] != (FEATURE_COUNT,):
+                raise ValueError(
+                    f"The file expects input shape(s) {input_shapes}. "
+                    f"This assessment supplies one timing vector with shape (batch, {FEATURE_COUNT}). "
+                    "Use Timing rules or select a model trained for these timing features."
+                )
             model_probability(loaded, np.zeros((1, FEATURE_COUNT), dtype=np.float32))
         except Exception as error:
             raise RuntimeError(f"Could not load the assessment model: {error}") from error
