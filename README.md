@@ -29,10 +29,10 @@ An internet connection is needed to install packages and load the browser's eye-
 ## How a test runs
 
 1. Sign up or continue as a guest from the home page.
-2. Choose **Start assessment**, select **Timing rules** or **Keras model**, then choose **Start round 1**.
+2. Choose **Start assessment**. Use **Check camera** to preview your setup if you like, then select **Timing rules** or **Keras model** and choose **Start round 1**.
 3. Click **Start calibration** and allow the camera. Keep your head still, look at each dot, and click it twice. Look at both images, then submit.
 4. Calibrate again in Round 2, view both images, and submit. If the image indicator consistently follows the wrong image, improve the lighting or reposition your camera and select **Recalibrate**.
-5. The result page shows a low, moderate, or high possibility, plus the time spent on each image.
+5. The report shows the educational score and compares time spent on each image. Choose **Print or save PDF** to keep a copy. You can open the sample report from the home page without turning on the camera.
 
 Use Chrome or Edge. Camera access requires HTTPS or localhost.
 
@@ -44,7 +44,7 @@ Use Chrome or Edge. Camera access requires HTTPS or localhost.
 
 The Keras model must accept one input containing 20 timing features per example and return one score from 0 to 1. If downloading or loading fails, the site explains the problem and lets you select Timing rules instead. You can also download the model manually and place it at `instance/autism_eye_model.h5`.
 
-For manual Python setup, install the optional model dependencies with `.venv\Scripts\python.exe -m pip install -r requirements-model.txt` before starting the server. Set `MODEL_PATH` before starting the app if you want to use a different file. The displayed scores are educational estimates, and the accuracy figures are preset values.
+For manual Python setup, install the optional model dependencies with `.venv\Scripts\python.exe -m pip install -r requirements-model.txt` before starting the server. Set `MODEL_PATH` before starting the app if you want to use a different file. The displayed score is an educational estimate.
 
 
 ## Pages
@@ -56,7 +56,8 @@ For manual Python setup, install the optional model dependencies with `.venv\Scr
 | `/forgot_password`, `/reset_password/<token>` | Password reset |
 | `/autism` | Test introduction |
 | `/round1`, `/round2` | Gaze rounds |
-| `/result` | Combined result |
+| `/result` | Combined results and print view |
+| `/sample-results` | Example report using sample timings |
 
 ## Configuration
 
