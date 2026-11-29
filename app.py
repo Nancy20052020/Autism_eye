@@ -17,9 +17,13 @@ import json
 import logging
 import sqlite3
 from contextlib import closing
+from pathlib import Path
+from threading import Lock
+
+from download_model import download_model
 
 from config import (
-    ASSESSMENT_MODE,
+    DATA_DIR,
     MAIL_PASSWORD,
     MAIL_PORT,
     MAIL_SERVER,
@@ -41,7 +45,8 @@ if ON_VERCEL:
 
 @app.before_request
 def require_session_configuration():
-    if not app.secret_key and request.endpoint not in (None, 'home', 'autism', 'static'):
+    public_page = request.method in ('GET', 'HEAD') and request.endpoint in (None, 'home', 'autism', 'static')
+    if not app.secret_key and not public_page:
         return render_template('setup_required.html'), 503
 
 
@@ -63,33 +68,47 @@ s = URLSafeTimedSerializer(app.secret_key) if app.secret_key else None
 FEATURE_COUNT = 20
 
 
-def load_assessment_model():
-    if ASSESSMENT_MODE not in ('auto', 'time', 'model'):
-        raise ValueError('ASSESSMENT_MODE must be auto, time, or model.')
-    if ASSESSMENT_MODE == 'time':
-        logger.info("Using rule-based timing mode.")
-        return None
-    if not os.path.isfile(MODEL_PATH):
-        if ASSESSMENT_MODE == 'model':
-            raise RuntimeError(f"Model mode requires a model file at {MODEL_PATH}.")
-        logger.info("No model file at %s. Using the rule-based estimate.", MODEL_PATH)
-        return None
+model = None
+model_lock = Lock()
 
-    try:
-        from tensorflow import keras
 
-        loaded = keras.models.load_model(MODEL_PATH, compile=False, safe_mode=True)
-        if len(loaded.inputs) != 1 or tuple(loaded.inputs[0].shape)[1:] != (FEATURE_COUNT,):
-            raise ValueError(f"The model must accept {FEATURE_COUNT} timing features per example.")
-        model_probability(loaded, np.zeros((1, FEATURE_COUNT), dtype=np.float32))
-    except Exception as error:
-        if ASSESSMENT_MODE == 'model':
-            raise RuntimeError(f"Could not start model mode: {error}") from error
-        logger.warning("Could not use the assessment model: %s. Using timing rules.", error)
-        return None
+def get_assessment_model():
+    global model
+    with model_lock:
+        if model is not None:
+            return model
 
-    logger.info("Autism detection model loaded successfully!")
-    return loaded
+        try:
+            from tensorflow import keras
+        except ImportError as error:
+            raise RuntimeError("TensorFlow is unavailable. Install the optional model dependencies.") from error
+
+        path = Path(MODEL_PATH)
+        if not path.is_file():
+            if ON_VERCEL or os.environ.get('MODEL_PATH'):
+                raise RuntimeError(f"Model file not found at {path}.")
+            path = DATA_DIR / 'autism_eye_model.h5'
+            if not path.is_file():
+                try:
+                    download_model(path)
+                except Exception as error:
+                    raise RuntimeError("Could not download the model from Google Drive. Check file sharing and your connection.") from error
+
+        try:
+            loaded = keras.models.load_model(path, compile=False, safe_mode=True)
+            if len(loaded.inputs) != 1 or tuple(loaded.inputs[0].shape)[1:] != (FEATURE_COUNT,):
+                raise ValueError(f"The model must accept {FEATURE_COUNT} timing features per example.")
+            model_probability(loaded, np.zeros((1, FEATURE_COUNT), dtype=np.float32))
+        except Exception as error:
+            raise RuntimeError(f"Could not load the assessment model: {error}") from error
+
+        model = loaded
+        logger.info("Autism detection model loaded successfully!")
+        return model
+
+
+def assessment_mode():
+    return session.get('assessment_mode', 'time')
 
 
 def model_probability(loaded_model, features):
@@ -100,9 +119,6 @@ def model_probability(loaded_model, features):
     if not 0 <= probability <= 1:
         raise ValueError("The model score must be between 0 and 1.")
     return probability
-
-
-model = load_assessment_model()
 
 
 DATABASE_ERRORS = (Error, sqlite3.Error)
@@ -198,13 +214,13 @@ def ensure_schema(create_database=True):
 
 def load_results():
     stored = session.get('test_results')
-    if isinstance(stored, dict) and stored.get('mode', 'auto') == ASSESSMENT_MODE:
+    if isinstance(stored, dict) and stored.get('mode', 'time') == assessment_mode():
         return stored
     return {}
 
 
 def store_results(results):
-    session['test_results'] = {**results, 'mode': ASSESSMENT_MODE}
+    session['test_results'] = {**results, 'mode': assessment_mode()}
     session.modified = True
 
 
@@ -348,17 +364,11 @@ def predict_autism_simple(round1_data, round2_data):
 
 
 def predict_autism_with_model(features, round1_data, round2_data):
-    if model is not None:
-        try:
-            probability = model_probability(model, features)
-        except Exception as error:
-            if ASSESSMENT_MODE == 'model':
-                raise RuntimeError(f"Model prediction failed: {error}") from error
-            logger.error("Model prediction failed. Using timing rules: %s", error)
-        else:
-            prediction = "autistic" if probability > 0.5 else "non-autistic"
-            confidence = min(abs(probability - 0.5) * 2, 0.95)
-            return prediction, probability, confidence, 0.92, True
+    if assessment_mode() == 'model':
+        probability = model_probability(get_assessment_model(), features)
+        prediction = "autistic" if probability > 0.5 else "non-autistic"
+        confidence = min(abs(probability - 0.5) * 2, 0.95)
+        return prediction, probability, confidence, 0.92, True
 
     return (*predict_autism_simple(round1_data, round2_data), False)
 
@@ -402,9 +412,23 @@ def round1():
     return render_template('round1.html')
 
 
-@app.route('/autism')
+@app.route('/autism', methods=['GET', 'POST'])
 def autism():
-    return render_template('autism.html')
+    mode = assessment_mode()
+    if request.method == 'POST':
+        mode = request.form.get('mode')
+        if mode not in ('time', 'model'):
+            return render_template('autism.html', mode='time', mode_error='Choose an assessment method.'), 400
+        if mode == 'model':
+            try:
+                get_assessment_model()
+            except RuntimeError as error:
+                logger.warning("Model assessment unavailable.", exc_info=True)
+                return render_template('autism.html', mode=mode, mode_error=str(error)), 503
+        session['assessment_mode'] = mode
+        session.pop('test_results', None)
+        return redirect(url_for('round1'))
+    return render_template('autism.html', mode=mode)
 
 
 @app.route('/round2')

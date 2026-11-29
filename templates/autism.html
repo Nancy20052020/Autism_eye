@@ -18,7 +18,36 @@
                 <li>Sit in good light with your face centered in the camera.</li>
                 <li>Select Start calibration in each round. Look directly at each dot before clicking it.</li>
             </ul>
-            <a class="button button-primary" href="{{ url_for('round1') }}">Start round 1 <span aria-hidden="true">→</span></a>
+            {% if config.SECRET_KEY %}
+                <form class="assessment-choice" method="post" action="{{ url_for('autism') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <fieldset>
+                        <legend>Choose how to score your assessment</legend>
+                        <label class="mode-choice">
+                            <input type="radio" name="mode" value="time" {% if mode == 'time' %}checked{% endif %} required>
+                            <span><strong>Timing rules</strong><small>Compare the time spent looking at each image.</small></span>
+                        </label>
+                        <label class="mode-choice">
+                            <input type="radio" name="mode" value="model" {% if mode == 'model' %}checked{% endif %} required>
+                            <span><strong>Keras model</strong><small>Score your gaze timings with a trained model. The first download may take a minute.</small></span>
+                        </label>
+                    </fieldset>
+                    {% if mode_error %}<p class="mode-error" role="alert">{{ mode_error }}</p>{% endif %}
+                    <button class="button button-primary" type="submit">Start round 1 <span aria-hidden="true">→</span></button>
+                    <p class="mode-status" role="status" hidden>Preparing the model. Please keep this page open.</p>
+                </form>
+                <script>
+                    document.querySelector('.assessment-choice').addEventListener('submit', event => {
+                        const form = event.currentTarget;
+                        if (form.elements.mode.value === 'model') {
+                            form.querySelector('.mode-status').hidden = false;
+                        }
+                        form.querySelector('button[type="submit"]').disabled = true;
+                    });
+                </script>
+            {% else %}
+                <a class="button button-primary" href="{{ url_for('round1') }}">Start round 1 <span aria-hidden="true">→</span></a>
+            {% endif %}
         </div>
         <aside class="prep-aside">
             <h2>Two short rounds</h2>

@@ -31,12 +31,3 @@ def download_model(destination):
         if not downloaded or not is_hdf5(candidate):
             raise ValueError("Google Drive did not return a Keras HDF5 model file.")
         candidate.replace(destination)
-
-
-if __name__ == "__main__":
-    import sys
-
-    try:
-        download_model(Path(sys.argv[1]))
-    except (IndexError, OSError, ValueError) as error:
-        raise SystemExit(f"Model download failed: {error}") from None
