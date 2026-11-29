@@ -4,32 +4,27 @@ Webcam eye-tracking screening app. It times how long someone looks at paired ima
 
 This is a screening aid for learning and early awareness. It is not a medical diagnosis.
 
-## Setup
+## Run on Windows
 
-1. Use Python 3.10 or newer, and have MySQL running.
-2. Install dependencies:
+Install Python 3.10 or newer from [python.org](https://www.python.org/downloads/windows/). In Command Prompt, change to the repository directory and run:
 
-```bash
-pip install -r requirements.txt
+```cmd
+start.cmd
 ```
 
-3. Optional: copy `.env.example` to `.env` and export the variables you want to override. Export your own database credentials, and set a stable `SECRET_KEY` to preserve sessions and reset links across restarts. Set `MODEL_PATH` only if you have a trained `autism_eye_model.h5` file. Without that file, the app uses its built-in rule-based estimate.
+The launcher creates a virtual environment on first run, installs dependencies, and starts Autism Eye. Open **http://localhost:5000** in Chrome or Edge. Keep the Command Prompt window open while using the app and press **Ctrl+C** to stop it.
 
-4. Start the app:
+The default setup uses SQLite. Accounts and assessment results are stored in `instance/autism_eye.sqlite3`. The app also creates a local signing key in `instance/session.key`. Keep that directory private and retain it across updates.
 
-```bash
-python app.py
+If you prefer to run each command yourself:
+
+```cmd
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe app.py
 ```
 
-5. Open http://localhost:5000
-
-On startup the app creates the `autism_detection` database and the `users` and `test_results` tables when MySQL accepts the connection.
-
-TensorFlow is optional. Install it only if you want the Keras model path:
-
-```bash
-pip install tensorflow
-```
+An internet connection is needed to install packages and load the browser's eye-tracking assets. To use an existing MySQL database, explicitly set `DB_HOST` and the other database variables before starting the app. Password-reset email requires optional SMTP settings. The local assessment uses the built-in rule-based estimate unless a TensorFlow model is configured.
 
 ## How a test runs
 

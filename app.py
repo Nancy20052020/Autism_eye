@@ -15,6 +15,8 @@ import time
 import numpy as np
 import json
 import logging
+import sqlite3
+from contextlib import closing
 
 from config import (
     MAIL_PASSWORD,
@@ -25,6 +27,7 @@ from config import (
     MAIL_USE_TLS,
     MODEL_PATH,
     ON_VERCEL,
+    SQLITE_PATH,
     SECRET_KEY,
     db_config,
 )
@@ -71,7 +74,26 @@ else:
         logger.error(f"Failed to load model: {e}")
 
 
+DATABASE_ERRORS = (Error, sqlite3.Error)
+
+
+def execute(cursor, query, parameters=()):
+    if isinstance(cursor, sqlite3.Cursor):
+        query = query.replace('%s', '?')
+    return cursor.execute(query, parameters)
+
+
 def get_db_connection(with_database=True):
+    if SQLITE_PATH is not None:
+        try:
+            SQLITE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            connection = sqlite3.connect(SQLITE_PATH)
+            connection.row_factory = sqlite3.Row
+            return connection
+        except (OSError, sqlite3.Error) as e:
+            logger.error("Error opening the local database: %s", e)
+            return None
+
     connection = None
     config = dict(db_config)
     config['connection_timeout'] = 5
@@ -81,21 +103,21 @@ def get_db_connection(with_database=True):
         connection = mysql.connector.connect(**config)
         if connection.is_connected():
             logger.info("Connection to MySQL database was successful!")
-    except Error as e:
+    except DATABASE_ERRORS as e:
         logger.error(f"Error connecting to MySQL: {e}")
         return None
     return connection
 
 
 def ensure_schema(create_database=True):
-    """Create the database and tables when MySQL is reachable."""
+    """Initialize the application tables."""
     database_name = db_config['database']
-    if not re.fullmatch(r'[A-Za-z0-9_]+', database_name or ''):
+    if SQLITE_PATH is None and not re.fullmatch(r'[A-Za-z0-9_]+', database_name or ''):
         logger.error("Invalid database name in configuration.")
         return False
 
     try:
-        if create_database:
+        if SQLITE_PATH is None and create_database:
             bootstrap = get_db_connection(with_database=False)
             if bootstrap is None:
                 logger.warning("Skipping schema setup because MySQL is unavailable.")
@@ -109,37 +131,36 @@ def ensure_schema(create_database=True):
         connection = get_db_connection()
         if connection is None:
             return False
-        cursor = connection.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(255) NOT NULL UNIQUE,
-                email VARCHAR(255) NOT NULL UNIQUE,
-                password VARCHAR(512) NOT NULL
-            )
-        """)
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS test_results (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(255),
-                test_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                round1_img1_time FLOAT,
-                round1_img2_time FLOAT,
-                round1_result VARCHAR(50),
-                round2_img1_time FLOAT,
-                round2_img2_time FLOAT,
-                round2_result VARCHAR(50),
-                final_result VARCHAR(100),
-                model_confidence FLOAT,
-                model_accuracy FLOAT,
-                test_data JSON
-            )
-        """)
-        connection.commit()
-        cursor.close()
-        connection.close()
+        primary_key = 'INTEGER PRIMARY KEY' if SQLITE_PATH is not None else 'INT AUTO_INCREMENT PRIMARY KEY'
+        with closing(connection), closing(connection.cursor()) as cursor:
+            cursor.execute(f"""
+                CREATE TABLE IF NOT EXISTS users (
+                    id {primary_key},
+                    username VARCHAR(255) NOT NULL UNIQUE,
+                    email VARCHAR(255) NOT NULL UNIQUE,
+                    password VARCHAR(512) NOT NULL
+                )
+            """)
+            cursor.execute(f"""
+                CREATE TABLE IF NOT EXISTS test_results (
+                    id {primary_key},
+                    username VARCHAR(255),
+                    test_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    round1_img1_time FLOAT,
+                    round1_img2_time FLOAT,
+                    round1_result VARCHAR(50),
+                    round2_img1_time FLOAT,
+                    round2_img2_time FLOAT,
+                    round2_result VARCHAR(50),
+                    final_result VARCHAR(100),
+                    model_confidence FLOAT,
+                    model_accuracy FLOAT,
+                    test_data JSON
+                )
+            """)
+            connection.commit()
         return True
-    except Error as e:
+    except DATABASE_ERRORS as e:
         logger.error(f"Error creating schema: {e}")
         return False
 
@@ -328,50 +349,27 @@ def save_result_to_db(username, round_data, final_result, model_confidence, mode
         if connection is None:
             return False
 
-        cursor = connection.cursor()
-
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS test_results (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(255),
-                test_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                round1_img1_time FLOAT,
-                round1_img2_time FLOAT,
-                round1_result VARCHAR(50),
-                round2_img1_time FLOAT,
-                round2_img2_time FLOAT,
-                round2_result VARCHAR(50),
-                final_result VARCHAR(100),
-                model_confidence FLOAT,
-                model_accuracy FLOAT,
-                test_data JSON
-            )
-        """)
-
-        # Insert result
-        cursor.execute("""
-            INSERT INTO test_results 
-            (username, round1_img1_time, round1_img2_time, round1_result,
-             round2_img1_time, round2_img2_time, round2_result, 
-             final_result, model_confidence, model_accuracy, test_data)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-        """, (
-            username or 'anonymous',
-            round_data.get('round1', {}).get('image1_time', 0),
-            round_data.get('round1', {}).get('image2_time', 0),
-            round_data.get('round1', {}).get('result', ''),
-            round_data.get('round2', {}).get('image1_time', 0),
-            round_data.get('round2', {}).get('image2_time', 0),
-            round_data.get('round2', {}).get('result', ''),
-            final_result,
-            model_confidence,
-            model_accuracy,
-            json.dumps(round_data)
-        ))
-
-        connection.commit()
-        cursor.close()
-        connection.close()
+        with closing(connection), closing(connection.cursor()) as cursor:
+            execute(cursor, """
+                INSERT INTO test_results
+                (username, round1_img1_time, round1_img2_time, round1_result,
+                 round2_img1_time, round2_img2_time, round2_result,
+                 final_result, model_confidence, model_accuracy, test_data)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (
+                username or 'anonymous',
+                round_data.get('round1', {}).get('image1_time', 0),
+                round_data.get('round1', {}).get('image2_time', 0),
+                round_data.get('round1', {}).get('result', ''),
+                round_data.get('round2', {}).get('image1_time', 0),
+                round_data.get('round2', {}).get('image2_time', 0),
+                round_data.get('round2', {}).get('result', ''),
+                final_result,
+                model_confidence,
+                model_accuracy,
+                json.dumps(round_data)
+            ))
+            connection.commit()
         return True
 
     except Exception as e:
@@ -585,16 +583,16 @@ def signup():
 
         cursor = connection.cursor()
         try:
-            cursor.execute("SELECT * FROM users WHERE username = %s OR email = %s", (username, email))
+            execute(cursor, "SELECT * FROM users WHERE username = %s OR email = %s", (username, email))
             existing_user = cursor.fetchone()
             if existing_user:
                 flash("Username or email already exists. Please choose a different one.", "error")
                 return redirect(url_for('signup'))
 
-            cursor.execute("INSERT INTO users (username, email, password) VALUES (%s, %s, %s)",
+            execute(cursor, "INSERT INTO users (username, email, password) VALUES (%s, %s, %s)",
                            (username, email, hashed_password))
             connection.commit()
-        except Error as e:
+        except DATABASE_ERRORS as e:
             logger.error(f"Error creating account: {e}")
             flash("Could not create the account. Please try again later.", "error")
             return redirect(url_for('signup'))
@@ -629,14 +627,15 @@ def login():
             flash("Database connection failed. Please try again later.", "error")
             return redirect(url_for('home'))
 
-        cursor = connection.cursor(dictionary=True)
+        cursor = connection.cursor() if SQLITE_PATH is not None else connection.cursor(dictionary=True)
         try:
-            cursor.execute(
+            execute(
+                cursor,
                 "SELECT * FROM users WHERE username = %s AND email = %s",
                 (username, email),
             )
             user = cursor.fetchone()
-        except Error as e:
+        except DATABASE_ERRORS as e:
             logger.error(f"Error looking up account: {e}")
             flash("Could not sign in. Please try again later.", "error")
             return redirect(url_for('login'))
@@ -645,7 +644,7 @@ def login():
             connection.close()
 
         if user:
-            stored_hash = user.get('password')
+            stored_hash = user['password']
             try:
                 password_ok = bool(stored_hash) and check_password_hash(stored_hash, password)
             except Exception:
@@ -698,9 +697,9 @@ def forgot_password():
 
         cursor = connection.cursor()
         try:
-            cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+            execute(cursor, "SELECT * FROM users WHERE email = %s", (email,))
             user = cursor.fetchone()
-        except Error as e:
+        except DATABASE_ERRORS as e:
             logger.error(f"Error looking up email: {e}")
             flash("Could not look up that email. Please try again later.", "error")
             return redirect(url_for('forgot_password'))
@@ -762,9 +761,9 @@ def reset_password(token):
 
         cursor = connection.cursor()
         try:
-            cursor.execute("UPDATE users SET password = %s WHERE email = %s", (hashed_password, email))
+            execute(cursor, "UPDATE users SET password = %s WHERE email = %s", (hashed_password, email))
             connection.commit()
-        except Error as e:
+        except DATABASE_ERRORS as e:
             logger.error(f"Error updating password: {e}")
             flash("Could not update the password. Please try again later.", "error")
             return redirect(url_for('forgot_password'))
@@ -780,15 +779,15 @@ def reset_password(token):
 
 @app.cli.command('init-db')
 def init_db():
-    """Create the application tables in an existing MySQL database."""
+    """Create the application tables."""
     if not ensure_schema(create_database=False):
         raise click.ClickException('Database initialization failed.')
     click.echo('Database tables are ready.')
 
 
-if not ON_VERCEL:
-    ensure_schema()
+if not ON_VERCEL and not ensure_schema() and SQLITE_PATH is not None:
+    raise RuntimeError('Could not initialize the local SQLite database.')
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='localhost', port=5000)
