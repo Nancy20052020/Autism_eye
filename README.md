@@ -9,10 +9,10 @@ This is a screening aid for learning and early awareness. It is not a medical di
 Install Python 3.10 or newer from [python.org](https://www.python.org/downloads/windows/). In Command Prompt, change to the repository directory and run:
 
 ```cmd
-start.cmd
+start.cmd time
 ```
 
-The launcher creates a virtual environment on first run, installs dependencies, and starts Autism Eye. Open **http://localhost:5000** in Chrome or Edge. Keep the Command Prompt window open while using the app and press **Ctrl+C** to stop it.
+The launcher creates a virtual environment on first run, installs dependencies, and starts Autism Eye in timing mode. Running `start.cmd` without an argument also starts timing mode. Open **http://localhost:5000** in Chrome or Edge. Keep the Command Prompt window open while using the app and press **Ctrl+C** to stop it.
 
 The default setup uses SQLite. Accounts and assessment results are stored in `instance/autism_eye.sqlite3`. The app also creates a local signing key in `instance/session.key`. Keep that directory private and retain it across updates.
 
@@ -39,17 +39,20 @@ Use Chrome or Edge. Camera access requires HTTPS or localhost.
 ## Models and scoring
 
 - **Gaze tracking** uses WebGazer 3.5.3 and a pretrained MediaPipe Face Mesh model in the browser. Face Mesh detects facial landmarks, and WebGazer fits a gaze regression from the calibration clicks. The app sends the time spent on each image to Flask. Webcam frames stay in the browser.
-- **Assessment scoring** uses built-in rules based on the viewing times from both rounds by default. The repository does not include a trained autism assessment model, and `start.cmd` does not install TensorFlow. The displayed scores are educational estimates. The app's accuracy figures are preset values rather than measured validation results.
+- **Timing mode** uses built-in rules based on the viewing times from both rounds. Run `start.cmd time`. It needs no TensorFlow or assessment model download.
+- **Model mode** runs a Keras model on features derived from the same gaze timings. Run `start.cmd model`. On the first run it installs TensorFlow and downloads the [assessment model from Google Drive](https://drive.google.com/file/d/178F5pScTclg8bQm1Y_a03WP6t2LsO_wW/view) to `instance/autism_eye_model.h5`. Later runs reuse the file. Running the other mode requires stopping the current server with **Ctrl+C** first.
 
-The optional Keras scoring path needs a compatible trained model that accepts a batch of 20 timing features and returns a scalar score per example. If you already have one, install TensorFlow in the project's virtual environment and set `MODEL_PATH` in the same Command Prompt before starting the app:
+The Keras model must accept one input containing 20 timing features per example and return one score from 0 to 1, with higher scores representing a stronger positive prediction. Model mode stops at startup if its model is missing or incompatible. If Drive asks you to sign in, check the file's sharing settings. You can also download the file manually, place it at `instance/autism_eye_model.h5`, and rerun model mode.
+
+To use a different local model in Command Prompt:
 
 ```cmd
-.venv\Scripts\python.exe -m pip install tensorflow
 set "MODEL_PATH=C:\path\to\autism_eye_model.h5"
-start.cmd
+start.cmd model
 ```
 
-You can also place the model at `autism_eye_model.h5` beside `app.py` to use the default path. If the model is missing or loading or prediction fails, the app uses the built-in rules.
+Directly running `python app.py` uses automatic selection by default. It tries `MODEL_PATH` or `autism_eye_model.h5` beside `app.py`, and uses timing rules if the model is unavailable. The displayed scores are educational estimates, and the accuracy figures are preset values.
+
 
 ## Pages
 
@@ -70,6 +73,7 @@ You can also place the model at `autism_eye_model.h5` beside `app.py` to use the
 | `SECRET_KEY` | Session and reset-link signing |
 | `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Password-reset email |
 | `MAIL_USE_TLS`, `MAIL_USE_SSL` | SMTP security |
+| `ASSESSMENT_MODE` | Direct Python launch mode (`auto`, `time`, or `model`) |
 | `MODEL_PATH` | Optional Keras `.h5` model |
 
 Password reset uses the mailbox in `MAIL_USERNAME`. Gmail needs an app password, not the normal account password.

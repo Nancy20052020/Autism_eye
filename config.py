@@ -52,6 +52,7 @@ MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD', '')
 MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() == 'true'
 MAIL_USE_SSL = os.environ.get('MAIL_USE_SSL', 'false').lower() == 'true'
 
+ASSESSMENT_MODE = os.environ.get('ASSESSMENT_MODE', 'auto').lower()
 MODEL_PATH = os.environ.get(
     'MODEL_PATH',
     os.path.join(os.path.dirname(os.path.abspath(__file__)), 'autism_eye_model.h5'),
