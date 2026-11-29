@@ -44,6 +44,14 @@ Use Chrome or Edge. Camera access requires HTTPS or localhost.
 
 The Keras model must accept one input containing 20 timing features per example and return one score from 0 to 1. If downloading or loading fails, the site explains the problem and lets you select Timing rules instead. You can also download the model manually and place it at `instance/autism_eye_model.h5`.
 
+If the site reports an input mismatch, inspect the cached model in Command Prompt:
+
+```cmd
+.venv\Scripts\python.exe -c "from tensorflow import keras; m=keras.models.load_model(r'instance\autism_eye_model.h5',compile=False); print('Inputs:', [tuple(x.shape) for x in m.inputs]); print('Outputs:', [tuple(x.shape) for x in m.outputs])"
+```
+
+Compare the input shape with `(None, 20)`, where `None` is the batch size. To connect a model trained on a different representation, use its original feature order and preprocessing. A matching shape alone does not establish that the model was trained on the app's timing features.
+
 For manual Python setup, install the optional model dependencies with `.venv\Scripts\python.exe -m pip install -r requirements-model.txt` before starting the server. Set `MODEL_PATH` before starting the app if you want to use a different file. The displayed score is an educational estimate.
 
 
