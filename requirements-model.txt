@@ -1,0 +1,2 @@
+tensorflow
+gdown>=5.2,<6

@@ -12,7 +12,7 @@ Install Python 3.10 or newer from [python.org](https://www.python.org/downloads/
 start.cmd
 ```
 
-The launcher creates a virtual environment on first run, installs dependencies, and starts Autism Eye. Open **http://localhost:5000** in Chrome or Edge. Keep the Command Prompt window open while using the app and press **Ctrl+C** to stop it.
+The launcher creates a virtual environment on first run, installs dependencies for both assessment methods, and starts Autism Eye. Choose your method on the website. Open **http://localhost:5000** in Chrome or Edge. Keep the Command Prompt window open while using the app and press **Ctrl+C** to stop it.
 
 The default setup uses SQLite. Accounts and assessment results are stored in `instance/autism_eye.sqlite3`. The app also creates a local signing key in `instance/session.key`. Keep that directory private and retain it across updates.
 
@@ -24,17 +24,28 @@ py -3 -m venv .venv
 .venv\Scripts\python.exe app.py
 ```
 
-An internet connection is needed to install packages and load the browser's eye-tracking assets. To use an existing MySQL database, explicitly set `DB_HOST` and the other database variables before starting the app. Password-reset email requires optional SMTP settings. The local assessment uses the built-in rule-based estimate unless a TensorFlow model is configured.
+An internet connection is needed to install packages and load the browser's eye-tracking assets. To use an existing MySQL database, explicitly set `DB_HOST` and the other database variables before starting the app. Password-reset email requires optional SMTP settings.
 
 ## How a test runs
 
 1. Sign up or continue as a guest from the home page.
-2. Choose **Start Test**, then Round 1.
-3. Allow the camera and click **Quick Setup**. Look at both images, then submit.
-4. Round 2 starts on its own. Submit again.
+2. Choose **Start assessment**, select **Timing rules** or **Keras model**, then choose **Start round 1**.
+3. Click **Start calibration** and allow the camera. Keep your head still, look at each dot, and click it twice. Look at both images, then submit.
+4. Calibrate again in Round 2, view both images, and submit. If the image indicator consistently follows the wrong image, improve the lighting or reposition your camera and select **Recalibrate**.
 5. The result page shows a low, moderate, or high possibility, plus the time spent on each image.
 
-Use Chrome or Edge. The eye tracker runs in the browser with WebGazer and MediaPipe assets served by jsDelivr. Camera access requires HTTPS or localhost.
+Use Chrome or Edge. Camera access requires HTTPS or localhost.
+
+## Models and scoring
+
+- **Gaze tracking** uses WebGazer 3.5.3 and a pretrained MediaPipe Face Mesh model in the browser. Face Mesh detects facial landmarks, and WebGazer fits a gaze regression from the calibration clicks. The app sends the time spent on each image to Flask. Webcam frames stay in the browser.
+- **Timing rules** scores the time spent looking at each image using built-in rules. It works without TensorFlow or an assessment model file.
+- **Keras model** scores features derived from those same gaze timings using a trained model. The first time you select it, the app downloads the [assessment model from Google Drive](https://drive.google.com/file/d/178F5pScTclg8bQm1Y_a03WP6t2LsO_wW/view) to `instance/autism_eye_model.h5` and loads it. Later assessments reuse the file. To switch methods, return to **Start assessment** and choose again.
+
+The Keras model must accept one input containing 20 timing features per example and return one score from 0 to 1. If downloading or loading fails, the site explains the problem and lets you select Timing rules instead. You can also download the model manually and place it at `instance/autism_eye_model.h5`.
+
+For manual Python setup, install the optional model dependencies with `.venv\Scripts\python.exe -m pip install -r requirements-model.txt` before starting the server. Set `MODEL_PATH` before starting the app if you want to use a different file. The displayed scores are educational estimates, and the accuracy figures are preset values.
+
 
 ## Pages
 
@@ -73,6 +84,6 @@ Password reset uses the mailbox in `MAIL_USERNAME`. Gmail needs an app password,
    The initialization account needs table creation privileges. The deployed app needs read and write access to the application tables. The Vercel function connects to the existing schema at request time.
 5. Deploy from Vercel and verify signup, sign-in, and both camera rounds over HTTPS.
 
-The default Vercel deployment uses the rule-based estimate. For password-reset delivery, configure the `MAIL_*` settings for an SMTP service reachable from the deployment. Replace any previously committed credentials with new credentials in the provider's settings before deploying.
+The Vercel deployment uses timing rules. Model downloading is supported by the local server. For password-reset delivery, configure the `MAIL_*` settings for an SMTP service reachable from the deployment. Replace any previously committed credentials with new credentials in the provider's settings before deploying.
 
 If Vercel shows `FUNCTION_INVOCATION_FAILED`, open the deployment's Runtime Logs and look up the request ID from the error page. Check that `SECRET_KEY` is set for the deployment's target (Production or Preview), then redeploy after changing it. The home page can load without a key, while account and assessment routes display a setup message until the key is set.

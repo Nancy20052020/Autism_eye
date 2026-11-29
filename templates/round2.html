@@ -268,133 +268,10 @@
             transition: width 0.3s ease;
         }
     </style>
+    <script src="{{ url_for('static', filename='gaze.js') }}"></script>
     <script>
-        let imageTimers = { image1: 0, image2: 0 };
-        let startTime = Date.now();
-        let gazePoints = [];
-        let isTracking = false;
-        let lastGazeUpdate = 0;
-
-        function isGazeOnElement(x, y, element) {
-            const rect = element.getBoundingClientRect();
-            const margin = 25;
-            return x >= (rect.left - margin) &&
-                   x <= (rect.right + margin) &&
-                   y >= (rect.top - margin) &&
-                   y <= (rect.bottom + margin);
-        }
-
-        async function startEyeTracking() {
-            console.log("Starting Round 2 eye tracking...");
-
-            try {
-                if (!window.webgazer) {
-                    throw new Error('WebGazer failed to load');
-                }
-                webgazer.params.faceMeshSolutionPath =
-                    'https://cdn.jsdelivr.net/npm/webgazer@3.5.3/dist/mediapipe/face_mesh';
-                await webgazer.setGazeListener((data, timestamp) => {
-                    if (data && isTracking) {
-                        const x = data.x;
-                        const y = data.y;
-
-                        lastGazeUpdate = Date.now();
-                        updateTrackingStatus(true);
-
-                        gazePoints.push({x, y, timestamp});
-
-                        const image1 = document.getElementById("image1");
-                        const image2 = document.getElementById("image2");
-
-                        document.querySelector('#image1-wrapper .gaze-indicator').classList.remove('active');
-                        document.querySelector('#image2-wrapper .gaze-indicator').classList.remove('active');
-
-                        if (isGazeOnElement(x, y, image1)) {
-                            imageTimers.image1 += 0.1;
-                            document.querySelector('#image1-wrapper .gaze-indicator').classList.add('active');
-                            updateStats();
-                        }
-
-                        if (isGazeOnElement(x, y, image2)) {
-                            imageTimers.image2 += 0.1;
-                            document.querySelector('#image2-wrapper .gaze-indicator').classList.add('active');
-                            updateStats();
-                        }
-                    }
-                }).begin();
-            } catch (error) {
-                console.error('Eye tracking could not start.', error);
-                document.querySelector('.tracking-status').textContent =
-                    'Eye tracking unavailable. Check camera permission and reload to try again.';
-                return false;
-            }
-
-            setTimeout(() => {
-                const webgazerVideoFeed = document.getElementById("webgazerVideoFeed");
-                if (webgazerVideoFeed) {
-                    webgazerVideoFeed.style.position = "fixed";
-                    webgazerVideoFeed.style.top = "60px";
-                    webgazerVideoFeed.style.right = "15px";
-                    webgazerVideoFeed.style.width = "180px";
-                    webgazerVideoFeed.style.height = "135px";
-                    webgazerVideoFeed.style.zIndex = "1000";
-                    webgazerVideoFeed.style.borderRadius = "8px";
-                    webgazerVideoFeed.style.boxShadow = "0 4px 12px rgba(0,0,0,0.3)";
-                    webgazerVideoFeed.style.border = "2px solid #5a67d8";
-                }
-
-                isTracking = true;
-                updateTrackingStatus(true);
-                document.querySelector('.submit-btn').disabled = false;
-            }, 2000);
-            return true;
-        }
-
-        function updateTrackingStatus(active) {
-            const statusDiv = document.querySelector('.tracking-status');
-            if (active && isTracking) {
-                statusDiv.textContent = 'Eye Tracking: ACTIVE (Round 2)';
-                statusDiv.className = 'tracking-status status-active';
-            } else {
-                statusDiv.textContent = 'Eye Tracking: INACTIVE';
-                statusDiv.className = 'tracking-status status-inactive';
-            }
-        }
-
-        function updateStats() {
-            document.getElementById('image1-time').textContent = imageTimers.image1.toFixed(1) + 's';
-            document.getElementById('image2-time').textContent = imageTimers.image2.toFixed(1) + 's';
-
-            const totalTime = imageTimers.image1 + imageTimers.image2;
-            if (totalTime > 0) {
-                const ratio1 = (imageTimers.image1 / totalTime * 100).toFixed(1);
-                const ratio2 = (imageTimers.image2 / totalTime * 100).toFixed(1);
-                document.getElementById('ratio1').textContent = ratio1 + '%';
-                document.getElementById('ratio2').textContent = ratio2 + '%';
-            }
-
-            const elapsedTime = (Date.now() - startTime) / 1000;
-            document.getElementById('elapsed-time').textContent = elapsedTime.toFixed(1) + 's';
-
-            const progress = Math.min((elapsedTime / 60) * 100, 100);
-            document.querySelector('.progress-fill').style.width = progress + '%';
-        }
-
-        function stopEyeTracking() {
-            isTracking = false;
-            try {
-                if (window.webgazer && typeof webgazer.end === 'function') {
-                    webgazer.stopVideo();
-                    webgazer.end();
-                }
-            } catch (err) {
-                console.warn('Eye tracking was already stopped.', err);
-            }
-            updateTrackingStatus(false);
-        }
-
         function submitTimes() {
-            if (imageTimers.image1 < 0.5 && imageTimers.image2 < 0.5) {
+            if (imageTimers.image1 + imageTimers.image2 < 1) {
                 alert('Please look at the images for a bit longer before submitting.');
                 return;
             }
@@ -404,18 +281,13 @@
 
             stopEyeTracking();
 
-            const totalGazePoints = gazePoints.length;
-            const avgGazeX = totalGazePoints > 0 ? gazePoints.reduce((sum, p) => sum + p.x, 0) / totalGazePoints : 0;
-            const avgGazeY = totalGazePoints > 0 ? gazePoints.reduce((sum, p) => sum + p.y, 0) / totalGazePoints : 0;
+            document.querySelector('.setup-btn').disabled = true;
+            trackingStatus('Recording complete');
 
             const requestData = {
                 round: "round2",
-                image1_time: parseFloat(imageTimers.image1.toFixed(2)),
-                image2_time: parseFloat(imageTimers.image2.toFixed(2)),
-                total_gaze_points: totalGazePoints,
-                avg_gaze_x: avgGazeX,
-                avg_gaze_y: avgGazeY,
-                session_duration: (Date.now() - startTime) / 1000
+                image1_time: Number(imageTimers.image1.toFixed(2)),
+                image2_time: Number(imageTimers.image2.toFixed(2))
             };
 
             fetch('/submit_times', {
@@ -469,50 +341,23 @@
                   console.error('Error:', error);
                   alert('An error occurred. Please try again.');
                   document.querySelector('.loading').style.display = 'none';
-                  startEyeTracking();
+                  document.querySelector('.submit-btn').disabled = false;
+                  document.querySelector('.setup-btn').disabled = false;
               });
         }
-
-        setInterval(updateStats, 1000);
-
-        setInterval(() => {
-            if (Date.now() - lastGazeUpdate > 3000 && isTracking) {
-                updateTrackingStatus(false);
-            }
-        }, 1000);
-
-        window.onload = () => {
-            startEyeTracking();
-        };
-
-        window.onbeforeunload = () => {
-            stopEyeTracking();
-        };
     </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 </head>
 <body class="assessment-page">
     {% include '_site_header.html' %}
-    <div class="tracking-status" role="status">Initializing Round 2...</div>
+    <div class="tracking-status" role="status">Ready to calibrate</div>
 
     <main class="container">
         <div class="round-badge">Round 2 of 2</div>
         <h1>Round 2</h1>
 
-        <div class="round-info">
-            <h3>Final Eye Tracking Assessment</h3>
-            <p>This is the second and final round. Eye tracking will start automatically.</p>
-        </div>
-
-        <div class="instructions">
-            <h4>Instructions</h4>
-            <ul>
-                <li>Eye tracking will resume automatically from Round 1</li>
-                <li>Look at both images naturally</li>
-                <li>Small red dots will indicate where you're looking</li>
-                <li>This is the final round - take your time</li>
-            </ul>
-        </div>
+        <p>Calibrate first, then look at both images naturally. The active image indicator shows where the tracker estimates you are looking.</p>
+        {% include '_gaze_calibration.html' %}
 
         <div class="progress-bar">
             <div class="progress-fill"></div>

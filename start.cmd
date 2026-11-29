@@ -18,6 +18,9 @@ if not exist ".venv\Scripts\python.exe" (
 ".venv\Scripts\python.exe" -m pip --disable-pip-version-check install -r requirements.txt
 if errorlevel 1 exit /b 1
 
+".venv\Scripts\python.exe" -m pip --disable-pip-version-check install -r requirements-model.txt
+if errorlevel 1 echo Optional model dependencies could not be installed. Timing rules are still available.
+
 echo Open http://localhost:5000 in Chrome or Edge.
 ".venv\Scripts\python.exe" app.py
 exit /b %errorlevel%
