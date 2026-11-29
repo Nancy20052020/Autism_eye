@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Round 1 - Autism Detection</title>
-    <script src="https://webgazer.cs.brown.edu/webgazer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/webgazer@3.5.3/dist/webgazer.js"
+            integrity="sha384-N9TfYQEjUGiaDcITkzB/MtVHEfF2JtTWCwHG8NUhjOSvJ8zObGwfebHUFLBS+4Rb" crossorigin="anonymous"></script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -321,50 +322,61 @@
                    y <= (rect.bottom + margin);
         }
 
-        function startEyeTracking() {
+        async function startEyeTracking() {
             console.log("Starting eye tracking setup...");
             updateTrackingStatus('setup');
 
             // Start WebGazer with better settings
-            webgazer.setRegression('ridge')
-                .setTracker('clmtrackr')
-                .setGazeListener((data, timestamp) => {
-                    if (data && isTracking && isSetup) {
-                        const x = data.x;
-                        const y = data.y;
+            try {
+                if (!window.webgazer) {
+                    throw new Error('WebGazer failed to load');
+                }
+                webgazer.params.faceMeshSolutionPath =
+                    'https://cdn.jsdelivr.net/npm/webgazer@3.5.3/dist/mediapipe/face_mesh';
+                await webgazer.setRegression('ridge')
+                    .setGazeListener((data, timestamp) => {
+                        if (data && isTracking && isSetup) {
+                            const x = data.x;
+                            const y = data.y;
 
-                        // Filter out obviously bad data
-                        if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) {
-                            return;
+                            // Filter out obviously bad data
+                            if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) {
+                                return;
+                            }
+
+                            lastGazeUpdate = Date.now();
+                            updateTrackingStatus('active');
+
+                            gazePoints.push({x, y, timestamp});
+
+                            const image1 = document.getElementById("image1");
+                            const image2 = document.getElementById("image2");
+
+                            // Reset gaze indicators
+                            document.querySelector('#image1-wrapper .gaze-indicator').classList.remove('active');
+                            document.querySelector('#image2-wrapper .gaze-indicator').classList.remove('active');
+
+                            // Check gaze on images
+                            if (isGazeOnElement(x, y, image1)) {
+                                imageTimers.image1 += 0.1;
+                                document.querySelector('#image1-wrapper .gaze-indicator').classList.add('active');
+                                updateStats();
+                            }
+
+                            if (isGazeOnElement(x, y, image2)) {
+                                imageTimers.image2 += 0.1;
+                                document.querySelector('#image2-wrapper .gaze-indicator').classList.add('active');
+                                updateStats();
+                            }
                         }
-
-                        lastGazeUpdate = Date.now();
-                        updateTrackingStatus('active');
-
-                        gazePoints.push({x, y, timestamp});
-
-                        const image1 = document.getElementById("image1");
-                        const image2 = document.getElementById("image2");
-
-                        // Reset gaze indicators
-                        document.querySelector('#image1-wrapper .gaze-indicator').classList.remove('active');
-                        document.querySelector('#image2-wrapper .gaze-indicator').classList.remove('active');
-
-                        // Check gaze on images
-                        if (isGazeOnElement(x, y, image1)) {
-                            imageTimers.image1 += 0.1;
-                            document.querySelector('#image1-wrapper .gaze-indicator').classList.add('active');
-                            updateStats();
-                        }
-
-                        if (isGazeOnElement(x, y, image2)) {
-                            imageTimers.image2 += 0.1;
-                            document.querySelector('#image2-wrapper .gaze-indicator').classList.add('active');
-                            updateStats();
-                        }
-                    }
-                })
-                .begin();
+                    })
+                    .begin();
+            } catch (error) {
+                console.error('Eye tracking could not start.', error);
+                document.querySelector('.tracking-status').textContent =
+                    'Eye tracking unavailable. Check camera permission and reload to try again.';
+                return false;
+            }
 
             // Position camera feed
             setTimeout(() => {
@@ -383,16 +395,22 @@
             }, 2000);
 
             isTracking = true;
+            return true;
         }
 
-        function quickSetup() {
+        async function quickSetup() {
             console.log("Starting quick setup...");
 
             document.getElementById('setup-notice').style.display = 'none';
             document.querySelector('.setup-btn').disabled = true;
             document.querySelector('.setup-btn').textContent = 'Setting up...';
 
-            updateTrackingStatus('setup');
+            if (!await startEyeTracking()) {
+                document.getElementById('setup-notice').style.display = 'block';
+                document.querySelector('.setup-btn').disabled = false;
+                document.querySelector('.setup-btn').textContent = 'Quick Setup';
+                return;
+            }
 
             // Simple setup - just wait for WebGazer to initialize properly
             setTimeout(() => {
@@ -482,6 +500,7 @@
             isSetup = false;
             try {
                 if (window.webgazer && typeof webgazer.end === 'function') {
+                    webgazer.stopVideo();
                     webgazer.end();
                 }
             } catch (err) {
@@ -566,11 +585,11 @@
                       window.location.href = '/round2';
                   }, 4000);
               })
-              .catch(error => {
+              .catch(async error => {
                   console.error('Error:', error);
                   alert('An error occurred. Please try again.');
                   document.querySelector('.loading').style.display = 'none';
-                  startEyeTracking();
+                  if (!await startEyeTracking()) return;
                   isSetup = true;
                   document.querySelector('.submit-btn').disabled = false;
                   updateTrackingStatus('active');
@@ -589,7 +608,6 @@
 
         // Start everything when page loads
         window.onload = () => {
-            startEyeTracking();
             updateTrackingStatus('inactive');
         };
 
