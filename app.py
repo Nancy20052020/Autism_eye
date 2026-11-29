@@ -1,3 +1,4 @@
+import click
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 import mysql.connector
 from mysql.connector import Error
@@ -23,12 +24,15 @@ from config import (
     MAIL_USERNAME,
     MAIL_USE_TLS,
     MODEL_PATH,
+    ON_VERCEL,
     SECRET_KEY,
     db_config,
 )
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
+if ON_VERCEL:
+    app.config['SESSION_COOKIE_SECURE'] = True
 
 csrf = CSRFProtect(app)
 
@@ -76,25 +80,24 @@ def get_db_connection(with_database=True):
     return connection
 
 
-def ensure_schema():
+def ensure_schema(create_database=True):
     """Create the database and tables when MySQL is reachable."""
-    bootstrap = get_db_connection(with_database=False)
-    if bootstrap is None:
-        logger.warning("Skipping schema setup because MySQL is unavailable.")
-        return False
-
     database_name = db_config['database']
     if not re.fullmatch(r'[A-Za-z0-9_]+', database_name or ''):
         logger.error("Invalid database name in configuration.")
         return False
+
     try:
-        cursor = bootstrap.cursor()
-        cursor.execute(
-            f"CREATE DATABASE IF NOT EXISTS `{database_name}` "
-            "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-        )
-        cursor.close()
-        bootstrap.close()
+        if create_database:
+            bootstrap = get_db_connection(with_database=False)
+            if bootstrap is None:
+                logger.warning("Skipping schema setup because MySQL is unavailable.")
+                return False
+            with bootstrap, bootstrap.cursor() as cursor:
+                cursor.execute(
+                    f"CREATE DATABASE IF NOT EXISTS `{database_name}` "
+                    "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+                )
 
         connection = get_db_connection()
         if connection is None:
@@ -699,6 +702,10 @@ def forgot_password():
             connection.close()
 
         if user:
+            if not MAIL_USERNAME or not MAIL_PASSWORD:
+                flash("Password reset email is unavailable.", "error")
+                return redirect(url_for('forgot_password'))
+
             token = s.dumps(email, salt='email-confirm')
             reset_link = url_for('reset_password', token=token, _external=True)
 
@@ -764,7 +771,16 @@ def reset_password(token):
     return render_template('reset_password.html', form=form, token=token)
 
 
-ensure_schema()
+@app.cli.command('init-db')
+def init_db():
+    """Create the application tables in an existing MySQL database."""
+    if not ensure_schema(create_database=False):
+        raise click.ClickException('Database initialization failed.')
+    click.echo('Database tables are ready.')
+
+
+if not ON_VERCEL:
+    ensure_schema()
 
 
 if __name__ == '__main__':
