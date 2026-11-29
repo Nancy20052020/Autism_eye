@@ -30,8 +30,8 @@ An internet connection is needed to install packages and load the browser's eye-
 
 1. Sign up or continue as a guest from the home page.
 2. Choose **Start Test**, then Round 1.
-3. Allow the camera and click **Quick Setup**. Look at both images, then submit.
-4. Round 2 starts on its own. Submit again.
+3. Click **Start calibration** and allow the camera. Keep your head still, look at each dot, and click it twice. Look at both images, then submit.
+4. Calibrate again in Round 2, view both images, and submit. If the image indicator consistently follows the wrong image, improve the lighting or reposition your camera and select **Recalibrate**.
 5. The result page shows a low, moderate, or high possibility, plus the time spent on each image.
 
 Use Chrome or Edge. The eye tracker runs in the browser with WebGazer and MediaPipe assets served by jsDelivr. Camera access requires HTTPS or localhost.
