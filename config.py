@@ -8,7 +8,7 @@ ON_VERCEL = os.environ.get('VERCEL') == '1'
 db_config = {
     'host': os.environ.get('DB_HOST', 'localhost'),
     'user': os.environ.get('DB_USER', 'root'),
-    'port': int(os.environ.get('DB_PORT', '3306')),
+    'port': int(os.environ.get('DB_PORT') or '3306'),
     'password': os.environ.get('DB_PASSWORD', ''),
     'database': os.environ.get('DB_NAME', 'autism_detection'),
 }
@@ -23,7 +23,7 @@ if os.environ.get('DB_SSL_VERIFY', str(ON_VERCEL)).lower() == 'true':
 SECRET_KEY = os.environ.get('SECRET_KEY') or (None if ON_VERCEL else token_hex(32))
 
 MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
-MAIL_PORT = int(os.environ.get('MAIL_PORT', '587'))
+MAIL_PORT = int(os.environ.get('MAIL_PORT') or '587')
 MAIL_USERNAME = os.environ.get('MAIL_USERNAME', '')
 MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD', '')
 MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() == 'true'
