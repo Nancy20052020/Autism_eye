@@ -79,3 +79,5 @@ Password reset uses the mailbox in `MAIL_USERNAME`. Gmail needs an app password,
 5. Deploy from Vercel and verify signup, sign-in, and both camera rounds over HTTPS.
 
 The default Vercel deployment uses the rule-based estimate. For password-reset delivery, configure the `MAIL_*` settings for an SMTP service reachable from the deployment. Replace any previously committed credentials with new credentials in the provider's settings before deploying.
+
+If Vercel shows `FUNCTION_INVOCATION_FAILED`, open the deployment's Runtime Logs and look up the request ID from the error page. Check that `SECRET_KEY` is set for the deployment's target (Production or Preview), then redeploy after changing it. The home page can load without a key, while account and assessment routes display a setup message until the key is set.

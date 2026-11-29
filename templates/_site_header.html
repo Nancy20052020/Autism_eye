@@ -1,0 +1,21 @@
+<header class="site-header">
+    <nav class="site-nav page-width" aria-label="Main navigation">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark" aria-hidden="true"></span>
+            Autism<span class="brand-accent">Eye</span>
+        </a>
+        <div class="site-links">
+            <a href="{{ url_for('home') }}#what-we-offer">How it works</a>
+            <a href="{{ url_for('home') }}#what-is-autism">About autism</a>
+        </div>
+        <div class="site-account">
+            {% if session.get('username') %}
+                <span class="welcome-message">Welcome, {{ session['username'] }}!</span>
+                <a class="button button-outline" href="{{ url_for('logout') }}">Sign out</a>
+            {% else %}
+                <a class="sign-in" href="{{ url_for('login') }}">Sign in</a>
+                <a class="button button-outline" href="{{ url_for('signup') }}">Create account</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>

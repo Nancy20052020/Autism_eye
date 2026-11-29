@@ -489,13 +489,15 @@
             stopEyeTracking();
         };
     </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 </head>
-<body>
-    <div class="tracking-status">Initializing Round 2...</div>
+<body class="assessment-page">
+    {% include '_site_header.html' %}
+    <div class="tracking-status" role="status">Initializing Round 2...</div>
 
-    <div class="container">
+    <main class="container">
         <div class="round-badge">Round 2 of 2</div>
-        <h1>Autism Detection - Round 2</h1>
+        <h1>Round 2</h1>
 
         <div class="round-info">
             <h3>Final Eye Tracking Assessment</h3>
@@ -503,7 +505,7 @@
         </div>
 
         <div class="instructions">
-            <h4>Instructions:</h4>
+            <h4>Instructions</h4>
             <ul>
                 <li>Eye tracking will resume automatically from Round 1</li>
                 <li>Look at both images naturally</li>
@@ -564,6 +566,6 @@
 
         <div id="metrics-display" class="metrics-display">
         </div>
-    </div>
+    </main>
 </body>
 </html>

@@ -1,258 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Autism Detection</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-    <style>
-        /* Reset */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        /* Body Styling */
-        body {
-            font-family: 'Poppins', sans-serif;
-            color: #333;
-            background: #f3f4f6;
-        }
-
-        /* Navbar */
-        .navbar {
-            background-color: #2c3e50;
-            padding: 15px;
-            text-align: center;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            position: relative;
-        }
-
-        .navbar ul {
-            list-style: none;
-        }
-
-        .navbar li {
-            display: inline;
-            margin: 0 20px;
-        }
-
-        .navbar a {
-            color: #ecf0f1;
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 1.1rem;
-            transition: color 0.3s;
-        }
-
-        .navbar a:hover {
-            color: #1abc9c;
-        }
-
-        /* Login/Sign-up Buttons */
-        .navbar .auth-buttons {
-            position: absolute;
-            right: 30px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            gap: 10px;
-        }
-
-        .navbar .auth-btn {
-            padding: 10px 20px;
-            background-color: #1abc9c;
-            border: none;
-            color: #fff;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 25px;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.3s;
-        }
-
-        .navbar .auth-btn:hover {
-            background-color: #16a085;
-            transform: scale(1.05);
-        }
-
-        /* Welcome Message Styling */
-        .welcome-message {
-            color: white; /* Light color for the welcome text */
-            font-weight: bold;
-            margin-right: 10px;
-        }
-
-        /* Hero Section */
-        .hero-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 80px 20px;
-            text-align: center;
-            background: linear-gradient(to right, #1abc9c, #16a085);
-            color: #fff;
-        }
-
-        .hero-section h1 {
-            font-size: 2.8rem;
-            font-weight: 700;
-            margin-bottom: 20px;
-        }
-
-        .hero-section p {
-            font-size: 1.2rem;
-            margin-bottom: 30px;
-            max-width: 600px;
-        }
-
-        .hero-section button {
-            padding: 12px 30px;
-            background-color: #e74c3c;
-            border: none;
-            color: #fff;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 25px;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.3s;
-        }
-
-        .hero-section button:hover {
-            background-color: #c0392b;
-            transform: scale(1.05);
-        }
-
-        /* Content Section */
-        .content-section {
-            display: flex;
-            align-items: center;
-            padding: 60px 20px;
-            max-width: 1100px;
-            margin: 0 auto;
-            transition: all 0.5s ease;
-        }
-
-        /* Make the image and text appear on opposite sides */
-        .content-section:nth-child(even) {
-            flex-direction: row-reverse;
-        }
-
-        /* Image Styling */
-        .content-section img {
-            width: 45%;
-            border-radius: 8px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease-in-out, opacity 0.5s ease;
-        }
-
-        .content-section img:hover {
-            transform: scale(1.05);
-            opacity: 0.9;
-        }
-
-        /* Text Styling */
-        .content-text {
-            width: 50%;
-            padding: 20px;
-            font-size: 1.1rem;
-            line-height: 1.8;
-        }
-
-        .content-text h2 {
-            font-size: 2rem;
-            color: #2980b9;
-            margin-bottom: 15px;
-        }
-
-        /* Footer */
-        .flash-messages {
-            list-style: none;
-            padding: 0;
-            margin: 20px auto 0;
-            text-align: center;
-            max-width: 640px;
-        }
-
-        .flash-messages li {
-            padding: 10px 14px;
-            margin: 5px 0;
-            border-radius: 5px;
-            font-size: 1rem;
-            background-color: #2ecc71;
-            color: white;
-        }
-
-        .flash-messages .error {
-            background-color: #e74c3c;
-        }
-
-        .footer {
-            text-align: center;
-            padding: 20px;
-            background-color: #2c3e50;
-            color: #ecf0f1;
-            font-size: 0.9rem;
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore visual attention in a two-round, webcam-based gaze activity.">
+    <title>Autism Eye · Explore visual attention</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 </head>
-<body>
-    <!-- Navbar -->
-    <nav class="navbar">
-        <ul>
-            <li><a href="#what-we-offer">What We Offer</a></li>
-            <li><a href="#what-is-autism">What is Autism?</a></li>
-        </ul>
-        <div class="auth-buttons">
-            {% if session.get('username') %}
-                <span class="welcome-message">Welcome, {{ session['username'] }}!</span>
-                <a href="{{ url_for('logout') }}" class="auth-btn">Logout</a>
-            {% else %}
-                <a href="{{ url_for('login') }}" class="auth-btn">Login</a>
-                <a href= "{{ url_for('signup') }}" class="auth-btn">Sign Up</a>
-            {% endif %}
-        </div>
-    </nav>
-
-    {% with messages = get_flashed_messages(with_categories=True) %}
+<body class="landing">
+    {% include '_site_header.html' %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            <ul class="flash-messages">
+            <ul class="flash-messages page-width" aria-live="polite">
                 {% for category, message in messages %}
                     <li class="{{ category }}">{{ message }}</li>
                 {% endfor %}
             </ul>
         {% endif %}
     {% endwith %}
-
-    <!-- Hero Section -->
-    <header class="hero-section">
-        <h1>Welcome to Autism Detection</h1>
-        <p>Explore a modern approach to understanding autism spectrum characteristics with our advanced tool.</p>
-        <button onclick="window.location.href='{{ url_for('autism') }}'">Start Test</button>
-    </header>
-
-    <!-- What We Offer Section -->
-    <section id="what-we-offer" class="content-section">
-        <img src="/static/pic1.jpg" alt="Our Offerings">
-        <div class="content-text">
-            <h2>What We Offer</h2>
-            <p>Our platform provides a user-friendly tool to help recognize signs of autism through cutting-edge technology and scientific research.</p>
-        </div>
-    </section>
-
-    <!-- What is Autism Section -->
-    <section id="what-is-autism" class="content-section">
-        <img src="/static/pic2.jpg" alt="About Autism">
-        <div class="content-text">
-            <h2>What is Autism?</h2>
-            <p>Autism, or Autism Spectrum Disorder (ASD), is a developmental condition that affects how a person interacts, communicates, and behaves.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <p>&copy; 2025 Autism Detection. All rights reserved.</p>
-    </footer>
+    <main>
+        <section class="home-hero page-width" aria-labelledby="hero-heading">
+            <div class="hero-copy">
+                <p class="eyebrow">A guided eye-tracking activity</p>
+                <h1 id="hero-heading">Where does your <em>attention</em> go?</h1>
+                <p class="hero-summary">Explore what catches your eye in a short, two-round activity. Use your webcam to see how your attention moves between pairs of images.</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="{{ url_for('autism') }}">Start assessment <span aria-hidden="true">→</span></a>
+                    <a class="text-link" href="#what-we-offer">See how it works <span aria-hidden="true">↓</span></a>
+                </div>
+                <p class="hero-note">Webcam required <span aria-hidden="true">·</span> No account needed</p>
+            </div>
+            <div class="hero-visual">
+                <img src="{{ url_for('static', filename='attention.webp') }}" width="1200" height="900" alt="Close-up of a hazel eye in warm sunlight" fetchpriority="high">
+                <span class="focus-frame" aria-hidden="true"></span>
+            </div>
+        </section>
+        <section class="method" id="what-we-offer" aria-labelledby="method-heading">
+            <div class="page-width">
+                <h2 id="method-heading">How it works</h2>
+                <ol class="method-grid">
+                    <li><span class="step-number" aria-hidden="true">01</span><div><h3>Set up your camera</h3><p>Allow access in your browser and sit comfortably in good light.</p></div></li>
+                    <li><span class="step-number" aria-hidden="true">02</span><div><h3>Look at the images</h3><p>View a pair of images in each round and let your eyes move naturally.</p></div></li>
+                    <li><span class="step-number" aria-hidden="true">03</span><div><h3>Review your results</h3><p>Compare the time you spent looking at each image across both rounds.</p></div></li>
+                </ol>
+            </div>
+        </section>
+        <section class="about-panel page-width" id="what-is-autism" aria-labelledby="about-heading">
+            <h2 id="about-heading">What is autism?</h2>
+            <div>
+                <p>Autism is a developmental condition that can shape how people communicate, interact, and experience the world. Autistic people have a wide range of strengths and support needs.</p>
+                <p>Autism Eye is an educational screening activity. A gaze pattern alone cannot diagnose autism.</p>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer page-width"><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true"></span>Autism<span class="brand-accent">Eye</span></a><a href="{{ url_for('autism') }}">Start assessment <span aria-hidden="true">→</span></a></footer>
 </body>
 </html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Setup required · Autism Eye</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+    {% include '_site_header.html' %}
+    <main class="prep page-width">
+        <div class="prep-copy">
+            <h1>Setup <em>required</em></h1>
+            <p>The assessment and accounts will be available once the site administrator configures a session key.</p>
+            <a class="button button-primary" href="{{ url_for('home') }}">Return home</a>
+        </div>
+    </main>
+</body>
+</html>

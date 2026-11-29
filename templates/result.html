@@ -263,9 +263,11 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 </head>
-<body>
-    <div class="container">
+<body class="assessment-page">
+    {% include '_site_header.html' %}
+    <main class="container">
         <h1>Assessment Results</h1>
 
         <div class="result-header {{ result_class }}">
@@ -368,6 +370,6 @@
             <a href="/" class="btn btn-primary">Return Home</a>
             <a href="/round1" class="btn btn-secondary">Retake Assessment</a>
         </div>
-    </div>
+    </main>
 </body>
 </html>

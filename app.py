@@ -34,6 +34,13 @@ app.secret_key = SECRET_KEY
 if ON_VERCEL:
     app.config['SESSION_COOKIE_SECURE'] = True
 
+
+@app.before_request
+def require_session_configuration():
+    if not app.secret_key and request.endpoint not in (None, 'home', 'autism', 'static'):
+        return render_template('setup_required.html'), 503
+
+
 csrf = CSRFProtect(app)
 
 logging.basicConfig(level=logging.INFO)
@@ -47,7 +54,7 @@ app.config['MAIL_USE_TLS'] = MAIL_USE_TLS
 app.config['MAIL_USE_SSL'] = MAIL_USE_SSL
 
 mail = Mail(app)
-s = URLSafeTimedSerializer(app.secret_key)
+s = URLSafeTimedSerializer(app.secret_key) if app.secret_key else None
 
 model = None
 MODEL_LOADED = False

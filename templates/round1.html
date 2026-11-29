@@ -616,11 +616,13 @@
             stopEyeTracking();
         };
     </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 </head>
-<body>
-    <div class="tracking-status">Initializing...</div>
+<body class="assessment-page">
+    {% include '_site_header.html' %}
+    <div class="tracking-status" role="status">Initializing...</div>
 
-    <div class="container">
+    <main class="container">
         {% with messages = get_flashed_messages(with_categories=True) %}
             {% if messages %}
                 <ul class="flash-messages">
@@ -630,7 +632,7 @@
                 </ul>
             {% endif %}
         {% endwith %}
-        <h1>Autism Detection - Round 1</h1>
+        <h1>Round 1</h1>
 
         <div class="round-info">
             <h3>Eye Tracking Assessment</h3>
@@ -644,7 +646,7 @@
         </div>
 
         <div class="instructions">
-            <h4>Instructions:</h4>
+            <h4>Instructions</h4>
             <ul>
                 <li>Allow camera access when prompted</li>
                 <li>Click "Quick Setup" for automatic configuration</li>
@@ -705,6 +707,6 @@
 
         <div id="metrics-display" class="metrics-display">
         </div>
-    </div>
+    </main>
 </body>
 </html>
