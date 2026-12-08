@@ -3,7 +3,7 @@
 }
 .round-heading { margin: clamp(22px, 4vw, 46px) 0 24px; }
 .round-heading h1 {
-    font: 400 clamp(3.7rem, 7.5vw, 6.8rem)/.92 var(--serif);
+    font: 700 clamp(2rem, 4.5vw, 3.65rem)/1.1 var(--sans);
     letter-spacing: -.035em;
     margin: 0 0 13px;
 }
@@ -23,16 +23,16 @@
     min-width: 0;
     border: 1px solid var(--line);
     border-radius: 11px;
-    background: #fffdfa;
+    background: #ffffff;
     overflow: hidden;
     margin: 0;
 }
-.gaze-card:has(.gaze-indicator.active) { border-color: #817494; }
+.gaze-card:has(.gaze-indicator.active) { border-color: #087d70; }
 .gaze-image {
     display: grid;
     place-items: center;
     height: clamp(190px, 26vw, 345px);
-    background: #f0eae8;
+    background: #edf2f4;
     padding: clamp(6px, 1vw, 14px);
 }
 .gaze-image img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; min-width: 0; }
@@ -47,15 +47,15 @@
     font-size: .95rem;
 }
 .gaze-time, #recorded-time { font-variant-numeric: tabular-nums; }
-.gaze-time { color: var(--purple); font-weight: 700; }
-.gaze-indicator { display: block; visibility: hidden; font-size: .75rem; color: var(--purple); }
+.gaze-time { color: var(--teal); font-weight: 700; }
+.gaze-indicator { display: block; visibility: hidden; font-size: .75rem; color: var(--teal); }
 .gaze-indicator.active { visibility: visible; }
 .round-camera {
     min-width: 0;
     padding: 17px;
-    background: var(--lavender);
+    background: var(--tint);
     border: 1px solid var(--line);
-    border-radius: 11px 26px 11px 11px;
+    border-radius: 12px;
 }
 .round-camera h2 { margin: 0 0 12px; font-size: 1.02rem; }
 .round-camera-frame {
@@ -64,24 +64,24 @@
     position: relative;
     min-height: 80px;
     aspect-ratio: 16 / 9;
-    background: #f8f2f9;
-    border: 1px dashed #b6a9bf;
+    background: #f6fbfa;
+    border: 1px dashed #a5b9c2;
     border-radius: 8px;
     overflow: hidden;
 }
-.round-camera-frame:has(#webgazerVideoContainer) { border: 1px solid #b6a9bf; }
+.round-camera-frame:has(#webgazerVideoContainer) { border: 1px solid #a5b9c2; }
 .camera-symbol {
     position: relative;
     width: 31px;
     height: 21px;
-    border: 2px solid var(--purple);
+    border: 2px solid var(--teal);
     border-radius: 5px;
 }
 .camera-symbol::after {
     content: '';
     position: absolute;
     inset: 5px 9px;
-    border: 2px solid var(--purple);
+    border: 2px solid var(--teal);
     border-radius: 50%;
 }
 .tracking-status {
@@ -115,11 +115,11 @@
     margin-top: 16px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #fffdfa;
+    background: #ffffff;
 }
 .recording-progress { min-width: 0; width: min(100%, 410px); }
 .recording-progress label { color: var(--ink); font-size: .9rem; font-weight: 700; }
-.recording-progress progress { display: block; margin-top: 6px; width: 100%; height: 8px; accent-color: var(--purple); }
+.recording-progress progress { display: block; margin-top: 6px; width: 100%; height: 8px; accent-color: var(--teal); }
 #submit-hint { margin: 6px 0 0; color: var(--muted); font-size: .83rem; line-height: 1.4; }
 .round-error { padding: 11px 14px; border-radius: 8px; color: #6f2d27; background: #f9e4e3; }
 

@@ -43,9 +43,9 @@
 
         <section class="report-score" aria-labelledby="report-score-heading">
             <div class="score-description">
-                <h2 id="report-score-heading">Assessment score</h2>
+                <h2 id="report-score-heading">{{ final_result }}</h2>
                 <p>Method <strong>Timing rules</strong></p>
-                <p class="report-context">This educational score reflects the gaze timings from this activity. For an autism evaluation, talk with a qualified clinician.</p>
+                <p class="report-context">This educational result comes from gaze timings across both rounds. These timing rules cannot diagnose or rule out autism.</p>
             </div>
             <div class="score-reading">
                 <div class="score-number">{{ probability|int if probability == probability|int else probability }} <span>/ 100</span></div>

@@ -385,17 +385,27 @@ def submit_times():
         }), 500
 
 
+def timing_result(score):
+    if score > 70:
+        return "High autism-related gaze indicator"
+    if score > 40:
+        return "Moderate autism-related gaze indicator"
+    return "Low autism-related gaze indicator"
+
+
 @app.get('/sample-results')
 def sample_results():
     round1 = {'image1_time': 6.8, 'image2_time': 4.2}
     round2 = {'image1_time': 4.6, 'image2_time': 7.1}
     _, probability, _, _ = predict_autism_simple(round1, round2)
+    score = round(probability * 100, 2)
     return render_template(
         'result.html',
         is_demo=True,
         round1=round1,
         round2=round2,
-        probability=round(probability * 100, 2),
+        probability=score,
+        final_result=timing_result(score),
     )
 
 
@@ -412,12 +422,8 @@ def result():
             results['round1'], results['round2']
         )
 
-        if final_probability > 0.7:
-            final_result = "High Possibility of Autism"
-        elif final_probability > 0.4:
-            final_result = "Moderate Possibility of Autism"
-        else:
-            final_result = "Low Possibility of Autism"
+        score = round(final_probability * 100, 2)
+        final_result = timing_result(score)
 
         username = session.get('username')
         if not results.get('saved'):
@@ -428,7 +434,8 @@ def result():
 
         return render_template(
             'result.html',
-            probability=round(final_probability * 100, 2),
+            probability=score,
+            final_result=final_result,
             round1=results['round1'],
             round2=results['round2'],
         )
