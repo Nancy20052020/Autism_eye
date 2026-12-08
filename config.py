@@ -4,11 +4,10 @@ from pathlib import Path
 from secrets import token_hex
 
 
-ON_VERCEL = os.environ.get('VERCEL') == '1'
 MYSQL_HOST = os.environ.get('DB_HOST')
 DATA_DIR = Path(__file__).resolve().parent / 'instance'
 SQLITE_PATH = None
-if not ON_VERCEL and not MYSQL_HOST:
+if not MYSQL_HOST:
     SQLITE_PATH = Path(os.environ.get('SQLITE_PATH') or DATA_DIR / 'autism_eye.sqlite3')
 
 db_config = {
@@ -19,7 +18,7 @@ db_config = {
     'database': os.environ.get('DB_NAME', 'autism_detection'),
 }
 
-if os.environ.get('DB_SSL_VERIFY', str(ON_VERCEL)).lower() == 'true':
+if os.environ.get('DB_SSL_VERIFY', 'false').lower() == 'true':
     db_config.update(
         ssl_ca=os.environ.get('DB_SSL_CA') or ssl.get_default_verify_paths().cafile,
         ssl_verify_cert=True,
@@ -42,9 +41,7 @@ def get_local_secret_key():
     return key
 
 
-SECRET_KEY = os.environ.get('SECRET_KEY')
-if not SECRET_KEY and not ON_VERCEL:
-    SECRET_KEY = get_local_secret_key()
+SECRET_KEY = os.environ.get('SECRET_KEY') or get_local_secret_key()
 
 MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
 MAIL_PORT = int(os.environ.get('MAIL_PORT') or '587')

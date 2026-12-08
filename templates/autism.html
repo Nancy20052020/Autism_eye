@@ -41,18 +41,13 @@
             <section class="setup-scoring" aria-labelledby="scoring-title">
                 <h2 id="scoring-title">Start your assessment</h2>
                 <p>You’ll calibrate your gaze at the start of each round. Your report combines the viewing times from both rounds.</p>
-                {% if config.SECRET_KEY %}
-                    <form class="assessment-choice" method="post" action="{{ url_for('autism') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <div class="setup-actions">
-                            <button class="button button-primary" type="submit">Start round 1 <span aria-hidden="true">→</span></button>
-                            <a class="text-link" href="{{ url_for('sample_results') }}">View a sample report <span aria-hidden="true">→</span></a>
-                        </div>
-                    </form>
-                {% else %}
-                    <p class="mode-error">Assessment setup requires a session key. You can still explore the sample report.</p>
-                    <a class="button button-outline" href="{{ url_for('sample_results') }}">View a sample report <span aria-hidden="true">→</span></a>
-                {% endif %}
+                <form class="assessment-choice" method="post" action="{{ url_for('autism') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="setup-actions">
+                        <button class="button button-primary" type="submit">Start round 1 <span aria-hidden="true">→</span></button>
+                        <a class="text-link" href="{{ url_for('sample_results') }}">View a sample report <span aria-hidden="true">→</span></a>
+                    </div>
+                </form>
             </section>
         </div>
     </main>
