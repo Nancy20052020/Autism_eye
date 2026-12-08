@@ -13,7 +13,7 @@
         {% set assessment_step = 1 %}
         {% include '_assessment_steps.html' %}
         <header class="setup-intro">
-            <h1>Before you <em>begin</em></h1>
+            <h1>Assessment setup</h1>
             <p>Calibrate your gaze, then look naturally at a pair of images in each round.</p>
         </header>
 
@@ -40,7 +40,7 @@
 
             <section class="setup-scoring" aria-labelledby="scoring-title">
                 <h2 id="scoring-title">Start your assessment</h2>
-                <p>Timing rules score how long you look at each image across both rounds.</p>
+                <p>You’ll calibrate your gaze at the start of each round. Your report combines the viewing times from both rounds.</p>
                 {% if config.SECRET_KEY %}
                     <form class="assessment-choice" method="post" action="{{ url_for('autism') }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
