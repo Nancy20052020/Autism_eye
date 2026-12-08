@@ -10,8 +10,8 @@
 <body class="report-page">
     {% include '_site_header.html' %}
     {% set round_data = [
-        (round1, 'puzzle-group.webp', 'abstract-shapes.webp'),
-        (round2, 'garden-conversation.webp', 'abstract-ribbons.webp')
+        (round1, round_images[0]),
+        (round2, round_images[1])
     ] %}
     {% set total_time = round1.image1_time + round1.image2_time + round2.image1_time + round2.image2_time %}
     {% set longest_time = [round1.image1_time, round1.image2_time, round2.image1_time, round2.image2_time]|max %}
@@ -67,7 +67,7 @@
             </div>
 
             <div class="report-rounds">
-                {% for timing, first_image, second_image in round_data %}
+                {% for timing, images in round_data %}
                     <article class="report-round">
                         <div class="report-round-header">
                             <h3>Round {{ loop.index }}</h3>
@@ -75,8 +75,8 @@
                         </div>
                         <ul class="report-image-timings">
                             {% for label, filename, seconds in [
-                                ('Image A', first_image, timing.image1_time),
-                                ('Image B', second_image, timing.image2_time)
+                                ('Image A', images[0], timing.image1_time),
+                                ('Image B', images[1], timing.image2_time)
                             ] %}
                                 <li class="report-image">
                                     <img src="{{ url_for('static', filename=filename) }}" alt="" width="52" height="52">

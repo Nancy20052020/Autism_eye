@@ -37,9 +37,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .text-link span { margin-left: 4px; }
 
 .home-hero { display: grid; grid-template-columns: 1fr 1.04fr; align-items: center; gap: clamp(28px, 5vw, 72px); padding-block: clamp(36px, 5.5vw, 72px); }
-.home-hero h1, .prep h1 { font: 700 clamp(2.5rem, 4.5vw, 4.4rem)/1.06 var(--sans); letter-spacing: -.045em; margin: 0 0 18px; }
-.home-hero h1 em, .prep h1 em { color: var(--teal); }
-.hero-summary, .prep-copy > p { max-width: 41ch; font-size: clamp(1rem, 1.4vw, 1.17rem); line-height: 1.65; color: var(--muted); }
+.home-hero h1 { font: 700 clamp(2.5rem, 4.5vw, 4.4rem)/1.06 var(--sans); letter-spacing: -.045em; margin: 0 0 18px; }
+.hero-summary { max-width: 41ch; font-size: clamp(1rem, 1.4vw, 1.17rem); line-height: 1.65; color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin-top: 25px; }
 .hero-note { color: var(--muted); font-size: .84rem; margin: 20px 0 0; }
 .hero-note span { margin-inline: 5px; }
@@ -57,8 +56,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-block: 23px; border-top: 1px solid var(--line); }
 .site-footer > a:last-child { font-weight: 700; font-size: .88rem; }
 
-.prep { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(28px, 6vw, 100px); align-items: center; padding-block: clamp(42px, 8vw, 110px); }
-.prep h1 { font-size: clamp(2.4rem, 4.2vw, 4rem); margin-top: 28px; }
 
 .flash-messages { list-style: none; padding: 0; }
 .flash-messages li { background: #e9efda; color: #2b3d23; border-radius: 7px; margin: 10px 0; padding: 10px 15px; }
@@ -78,7 +75,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
     .site-account .button-outline { padding: 8px 9px; }
     .brand { font-size: 1.2rem; }
     .brand-mark { width: 29px; height: 29px; margin-right: 7px; }
-    .home-hero, .about-panel, .prep, .method-grid { grid-template-columns: 1fr; }
+    .home-hero, .about-panel, .method-grid { grid-template-columns: 1fr; }
     .home-hero { padding-block: 35px; }
     .home-hero h1 { font-size: clamp(2.3rem, 9vw, 3.2rem); }
     .hero-visual { aspect-ratio: 1.35; }
@@ -108,7 +105,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 
 .assessment-choice button { font-family: inherit; font-size: 1rem; cursor: pointer; }
 .assessment-choice button:disabled { cursor: wait; opacity: .72; }
-.mode-error { border-radius: 7px; padding: 10px 14px; background: #f9e4e3; color: #713832; }
 
 .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .assessment-steps { padding-block: 10px; border-bottom: 1px solid var(--line); }

@@ -53,7 +53,7 @@ Use Chrome or Edge. Camera access requires HTTPS or localhost.
 | --- | --- |
 | `static/gaze.js` | Calibration, gaze tracking, and timing submission in the browser |
 | `app.py` | `submit_times()` accepts each round, `predict_autism_simple()` combines the timings, and `result()` prepares the report |
-| `templates/_assessment_round.html` | Shared layout for both assessment rounds |
+| `templates/assessment_round.html` | Shared layout for both assessment rounds |
 | `templates/result.html` | Result category, score, timings, and print view |
 | `config.py` | Local SQLite and optional hosted MySQL settings |
 
