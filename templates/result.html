@@ -10,8 +10,8 @@
 <body class="report-page">
     {% include '_site_header.html' %}
     {% set round_data = [
-        (round1, 'pic5.jpg', 'pic3.jpg'),
-        (round2, 'pic6.jpg', 'pic4.jpg')
+        (round1, 'puzzle-group.webp', 'abstract-shapes.webp'),
+        (round2, 'garden-conversation.webp', 'abstract-ribbons.webp')
     ] %}
     {% set total_time = round1.image1_time + round1.image2_time + round2.image1_time + round2.image2_time %}
     {% set longest_time = [round1.image1_time, round1.image2_time, round2.image1_time, round2.image2_time]|max %}
