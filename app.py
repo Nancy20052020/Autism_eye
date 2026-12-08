@@ -25,6 +25,7 @@ from config import (
     MAIL_USE_SSL,
     MAIL_USERNAME,
     MAIL_USE_TLS,
+    MYSQL_HOST,
     ON_VERCEL,
     SQLITE_PATH,
     SECRET_KEY,
@@ -33,15 +34,26 @@ from config import (
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
+app.config['ACCOUNTS_ENABLED'] = not ON_VERCEL or bool(MYSQL_HOST)
 if ON_VERCEL:
     app.config['SESSION_COOKIE_SECURE'] = True
 
 
 @app.before_request
-def require_session_configuration():
+def require_configuration():
     public_page = request.method in ('GET', 'HEAD') and request.endpoint in (None, 'home', 'autism', 'sample_results', 'static')
     if not app.secret_key and not public_page:
-        return render_template('setup_required.html'), 503
+        return render_template(
+            'setup_required.html',
+            message='The assessment and accounts require a session key.',
+        ), 503
+    if not app.config['ACCOUNTS_ENABLED'] and request.endpoint in (
+        'signup', 'login', 'forgot_password', 'reset_password',
+    ):
+        return render_template(
+            'setup_required.html',
+            message='Accounts require a database. You can still take the assessment as a guest.',
+        ), 503
 
 
 csrf = CSRFProtect(app)
@@ -78,6 +90,9 @@ def get_db_connection(with_database=True):
         except (OSError, sqlite3.Error) as e:
             logger.error("Error opening the local database: %s", e)
             return None
+
+    if not MYSQL_HOST:
+        return None
 
     connection = None
     config = dict(db_config)
@@ -426,7 +441,7 @@ def result():
         final_result = timing_result(score)
 
         username = session.get('username')
-        if not results.get('saved'):
+        if (SQLITE_PATH is not None or MYSQL_HOST) and not results.get('saved'):
             saved = save_result_to_db(username, results, final_result, final_confidence, final_accuracy)
             if saved:
                 results['saved'] = True
@@ -670,6 +685,8 @@ def reset_password(token):
 @app.cli.command('init-db')
 def init_db():
     """Create the application tables."""
+    if ON_VERCEL and not MYSQL_HOST:
+        raise click.ClickException('Set DB_HOST to initialize the MySQL tables.')
     if not ensure_schema(create_database=False):
         raise click.ClickException('Database initialization failed.')
     click.echo('Database tables are ready.')

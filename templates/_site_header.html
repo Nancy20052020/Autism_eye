@@ -9,10 +9,10 @@
             <a href="{{ url_for('home') }}#what-is-autism">About autism</a>
         </div>
         <div class="site-account">
-            {% if session.get('username') %}
+            {% if config.ACCOUNTS_ENABLED and session.get('username') %}
                 <span class="welcome-message">Welcome, {{ session['username'] }}!</span>
                 <a class="button button-outline" href="{{ url_for('logout') }}">Sign out</a>
-            {% else %}
+            {% elif config.ACCOUNTS_ENABLED %}
                 <a class="sign-in" href="{{ url_for('login') }}">Sign in</a>
                 <a class="button button-outline" href="{{ url_for('signup') }}">Create account</a>
             {% endif %}

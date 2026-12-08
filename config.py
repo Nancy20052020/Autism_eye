@@ -5,13 +5,14 @@ from secrets import token_hex
 
 
 ON_VERCEL = os.environ.get('VERCEL') == '1'
+MYSQL_HOST = os.environ.get('DB_HOST')
 DATA_DIR = Path(__file__).resolve().parent / 'instance'
 SQLITE_PATH = None
-if not ON_VERCEL and not os.environ.get('DB_HOST'):
+if not ON_VERCEL and not MYSQL_HOST:
     SQLITE_PATH = Path(os.environ.get('SQLITE_PATH') or DATA_DIR / 'autism_eye.sqlite3')
 
 db_config = {
-    'host': os.environ.get('DB_HOST', 'localhost'),
+    'host': MYSQL_HOST,
     'user': os.environ.get('DB_USER', 'root'),
     'port': int(os.environ.get('DB_PORT') or '3306'),
     'password': os.environ.get('DB_PASSWORD', ''),
