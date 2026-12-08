@@ -12,26 +12,19 @@ from wtforms.validators import DataRequired, Email, EqualTo
 import os
 import re
 import time
-import numpy as np
 import json
 import logging
 import math
 import sqlite3
 from contextlib import closing
-from pathlib import Path
-from threading import Lock
-
-from download_model import download_model
 
 from config import (
-    DATA_DIR,
     MAIL_PASSWORD,
     MAIL_PORT,
     MAIL_SERVER,
     MAIL_USE_SSL,
     MAIL_USERNAME,
     MAIL_USE_TLS,
-    MODEL_PATH,
     ON_VERCEL,
     SQLITE_PATH,
     SECRET_KEY,
@@ -65,67 +58,6 @@ app.config['MAIL_USE_SSL'] = MAIL_USE_SSL
 
 mail = Mail(app)
 s = URLSafeTimedSerializer(app.secret_key) if app.secret_key else None
-
-FEATURE_COUNT = 20
-
-
-model = None
-model_lock = Lock()
-
-
-def get_assessment_model():
-    global model
-    with model_lock:
-        if model is not None:
-            return model
-
-        try:
-            from tensorflow import keras
-        except ImportError as error:
-            raise RuntimeError("TensorFlow is unavailable. Install the optional model dependencies.") from error
-
-        path = Path(MODEL_PATH)
-        if not path.is_file():
-            if ON_VERCEL or os.environ.get('MODEL_PATH'):
-                raise RuntimeError(f"Model file not found at {path}.")
-            path = DATA_DIR / 'autism_eye_model.h5'
-            if not path.is_file():
-                try:
-                    download_model(path)
-                except Exception as error:
-                    raise RuntimeError("Could not download the model from Google Drive. Check file sharing and your connection.") from error
-
-        try:
-            loaded = keras.models.load_model(path, compile=False, safe_mode=True)
-            input_shapes = [tuple(tensor.shape) for tensor in loaded.inputs]
-            if len(input_shapes) != 1 or input_shapes[0][1:] != (FEATURE_COUNT,):
-                raise ValueError(
-                    f"The file expects input shape(s) {input_shapes}. "
-                    f"This assessment supplies one timing vector with shape (batch, {FEATURE_COUNT}). "
-                    "Use Timing rules or select a model trained for these timing features."
-                )
-            model_probability(loaded, np.zeros((1, FEATURE_COUNT), dtype=np.float32))
-        except Exception as error:
-            raise RuntimeError(f"Could not load the assessment model: {error}") from error
-
-        model = loaded
-        logger.info("Autism detection model loaded successfully!")
-        return model
-
-
-def assessment_mode():
-    return session.get('assessment_mode', 'time')
-
-
-def model_probability(loaded_model, features):
-    values = np.asarray(loaded_model.predict(features, verbose=0))
-    if values.shape not in ((1,), (1, 1)):
-        raise ValueError("The model must return one score per example.")
-    probability = float(values.item())
-    if not 0 <= probability <= 1:
-        raise ValueError("The model score must be between 0 and 1.")
-    return probability
-
 
 DATABASE_ERRORS = (Error, sqlite3.Error)
 
@@ -220,49 +152,14 @@ def ensure_schema(create_database=True):
 
 def load_results():
     stored = session.get('test_results')
-    if isinstance(stored, dict) and stored.get('mode', 'time') == assessment_mode():
+    if isinstance(stored, dict) and stored.get('mode', 'time') == 'time':
         return stored
     return {}
 
 
 def store_results(results):
-    session['test_results'] = {**results, 'mode': assessment_mode()}
+    session['test_results'] = results
     session.modified = True
-
-
-def preprocess_eye_data(image1_time, image2_time, additional_features=None):
-
-    try:
-        img1_time = float(image1_time)
-        img2_time = float(image2_time)
-
-        img1_time = max(img1_time, 0.1)
-        img2_time = max(img2_time, 0.1)
-
-        total_time = img1_time + img2_time
-        features = [
-            img1_time,
-            img2_time,
-            abs(img1_time - img2_time),
-            img1_time / total_time,
-            img2_time / total_time,
-            max(img1_time, img2_time) / min(img1_time, img2_time),
-            total_time,
-            (img1_time * img2_time) ** 0.5,
-            np.log(img1_time + 1),
-            np.log(img2_time + 1),
-        ]
-        if additional_features:
-            features.extend(additional_features)
-
-        while len(features) < FEATURE_COUNT:
-            features.append(0.0)
-        features = features[:FEATURE_COUNT]
-
-        return np.array(features).reshape(1, -1)
-    except Exception as e:
-        logger.error(f"Error preprocessing data: {e}")
-        return None
 
 
 def _score_single_round(img1, img2):
@@ -369,17 +266,7 @@ def predict_autism_simple(round1_data, round2_data):
         return "non-autistic", 0.5, 0.3, 0.65
 
 
-def predict_autism_with_model(features, round1_data, round2_data):
-    if assessment_mode() == 'model':
-        probability = model_probability(get_assessment_model(), features)
-        prediction = "autistic" if probability > 0.5 else "non-autistic"
-        confidence = min(abs(probability - 0.5) * 2, 0.95)
-        return prediction, probability, confidence, 0.92, True
-
-    return (*predict_autism_simple(round1_data, round2_data), False)
-
-
-def save_result_to_db(username, round_data, final_result, model_confidence, model_accuracy):
+def save_result_to_db(username, round_data, final_result, confidence, accuracy):
     try:
         connection = get_db_connection()
         if connection is None:
@@ -401,8 +288,8 @@ def save_result_to_db(username, round_data, final_result, model_confidence, mode
                 round_data.get('round2', {}).get('image2_time', 0),
                 round_data.get('round2', {}).get('result', ''),
                 final_result,
-                model_confidence,
-                model_accuracy,
+                confidence,
+                accuracy,
                 json.dumps(round_data)
             ))
             connection.commit()
@@ -420,21 +307,11 @@ def round1():
 
 @app.route('/autism', methods=['GET', 'POST'])
 def autism():
-    mode = assessment_mode()
     if request.method == 'POST':
-        mode = request.form.get('mode')
-        if mode not in ('time', 'model'):
-            return render_template('autism.html', mode='time', mode_error='Choose an assessment method.'), 400
-        if mode == 'model':
-            try:
-                get_assessment_model()
-            except RuntimeError as error:
-                logger.warning("Model assessment unavailable.", exc_info=True)
-                return render_template('autism.html', mode=mode, mode_error=str(error)), 503
-        session['assessment_mode'] = mode
+        session.pop('assessment_mode', None)
         session.pop('test_results', None)
         return redirect(url_for('round1'))
-    return render_template('autism.html', mode=mode)
+    return render_template('autism.html')
 
 
 @app.route('/round2')
@@ -473,26 +350,15 @@ def submit_times():
 
         stored = {} if round_name == 'round1' else load_results()
         if round_name == 'round2' and 'round1' in stored:
-            features = preprocess_eye_data(image1_time, image2_time)
-            prediction, probability, confidence, accuracy, model_used = predict_autism_with_model(
-                features, stored['round1'], round_result
-            )
+            prediction, probability, confidence, accuracy = predict_autism_simple(stored['round1'], round_result)
         else:
-            features = preprocess_eye_data(image1_time, image2_time)
-            prediction, probability, confidence, accuracy, model_used = predict_autism_with_model(
-                features, round_result, {}
-            )
-
-        flat_features = []
-        if features is not None:
-            flat_features = [float(value) for value in features.reshape(-1).tolist()]
+            prediction, probability, confidence, accuracy = predict_autism_simple(round_result, {})
 
         round_result.update({
             "result": prediction,
             "probability": float(probability),
             "confidence": float(confidence),
             "accuracy": float(accuracy),
-            "features": flat_features,
         })
 
         stored[round_name] = round_result
@@ -504,7 +370,6 @@ def submit_times():
             "probability": round(probability * 100, 2),
             "confidence": round(confidence * 100, 2),
             "accuracy": round(accuracy * 100, 2),
-            "model_used": model_used,
             "processing_time": round(time.time() % 1, 3)
         })
 
@@ -531,7 +396,6 @@ def sample_results():
         round1=round1,
         round2=round2,
         probability=round(probability * 100, 2),
-        model_used=False,
     )
 
 
@@ -544,17 +408,8 @@ def result():
             flash("Please complete both rounds first.", "error")
             return redirect(url_for('round2' if 'round1' in results else 'round1'))
 
-        combined_features = preprocess_eye_data(
-            results['round1']['image1_time'],
-            results['round1']['image2_time'],
-            [
-                float(results['round2'].get('image1_time', 0) or 0),
-                float(results['round2'].get('image2_time', 0) or 0),
-            ],
-        )
-
-        _, final_probability, final_confidence, final_accuracy, model_used = predict_autism_with_model(
-            combined_features, results['round1'], results['round2']
+        _, final_probability, final_confidence, final_accuracy = predict_autism_simple(
+            results['round1'], results['round2']
         )
 
         if final_probability > 0.7:
@@ -576,7 +431,6 @@ def result():
             probability=round(final_probability * 100, 2),
             round1=results['round1'],
             round2=results['round2'],
-            model_used=model_used,
         )
 
     except Exception as e:
