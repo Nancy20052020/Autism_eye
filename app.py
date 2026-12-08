@@ -50,6 +50,10 @@ mail = Mail(app)
 s = URLSafeTimedSerializer(app.secret_key) if app.secret_key else None
 
 DATABASE_ERRORS = (Error, sqlite3.Error)
+ROUND_IMAGES = (
+    ('puzzle-group.webp', 'abstract-shapes.webp'),
+    ('garden-conversation.webp', 'abstract-ribbons.webp'),
+)
 
 
 def execute(cursor, query, parameters=()):
@@ -295,7 +299,14 @@ def save_result_to_db(username, round_data, final_result, confidence, accuracy):
 
 @app.route('/round1')
 def round1():
-    return render_template('round1.html')
+    return render_template(
+        'assessment_round.html',
+        round_number=1,
+        assessment_step=2,
+        image_paths=ROUND_IMAGES[0],
+        next_endpoint='round2',
+        submit_label='Continue to round 2',
+    )
 
 
 @app.route('/autism', methods=['GET', 'POST'])
@@ -309,7 +320,14 @@ def autism():
 
 @app.route('/round2')
 def round2():
-    return render_template('round2.html')
+    return render_template(
+        'assessment_round.html',
+        round_number=2,
+        assessment_step=3,
+        image_paths=ROUND_IMAGES[1],
+        next_endpoint='result',
+        submit_label='View my results',
+    )
 
 
 @app.route('/submit_times', methods=['POST'])
@@ -394,6 +412,7 @@ def sample_results():
     score = round(probability * 100, 2)
     return render_template(
         'result.html',
+        round_images=ROUND_IMAGES,
         is_demo=True,
         round1=round1,
         round2=round2,
@@ -427,6 +446,7 @@ def result():
 
         return render_template(
             'result.html',
+            round_images=ROUND_IMAGES,
             probability=score,
             final_result=final_result,
             round1=results['round1'],
