@@ -81,6 +81,13 @@
     font-size: .93rem;
 }
 
+.score-caption {
+    display: block;
+    margin-bottom: 6px;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
 .score-number {
     color: var(--mint);
     font: 700 clamp(2.7rem, 5.5vw, 4rem)/1 var(--sans);

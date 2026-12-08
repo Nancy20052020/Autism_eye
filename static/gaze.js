@@ -41,6 +41,19 @@ function resetSample() {
     images.forEach(({ indicator }) => indicator.classList.remove('active'));
 }
 
+function isOnImageContent(image, x, y) {
+    if (!image.naturalWidth || !image.naturalHeight) return false;
+    const bounds = image.getBoundingClientRect();
+    const scale = Math.min(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    const left = bounds.left + (bounds.width - width) / 2;
+    const top = bounds.top + (bounds.height - height) / 2;
+
+    // The image uses object-fit: contain, so ignore the blank space around it.
+    return x >= left && x < left + width && y >= top && y < top + height;
+}
+
 function recordGaze(data, timestamp) {
     if (!tracking || document.hidden) return;
     if (!Number.isFinite(data?.x) || !Number.isFinite(data?.y) || !Number.isFinite(timestamp)) {
@@ -51,7 +64,7 @@ function recordGaze(data, timestamp) {
     lastValidSample = performance.now();
     trackingStatus('Eye tracking active', 'active');
     const image = document.elementFromPoint(data.x, data.y);
-    const target = images.find(({ element }) => image === element);
+    const target = images.find(({ element }) => image === element && isOnImageContent(element, data.x, data.y));
     const delta = timestamp - (previousSample?.timestamp ?? timestamp);
     // Count only consecutive observations on the same image, without bridging lost frames.
     if (target && target === previousSample?.target && delta > 0 && delta <= 500) {
