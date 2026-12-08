@@ -78,21 +78,3 @@ For manual Python setup, install the optional model dependencies with `.venv\Scr
 | `MODEL_PATH` | Optional Keras `.h5` model |
 
 Password reset uses the mailbox in `MAIL_USERNAME`. Gmail needs an app password, not the normal account password.
-
-## Deploy to Vercel
-
-1. Provision a hosted MySQL-compatible database and create the database named by `DB_NAME`. Its endpoint must be reachable from Vercel. Use the provider's TLS hostname.
-2. Import the repository into Vercel with the **Flask** framework and the repository root as the project root. The checked-in configuration selects Python 3.12.
-3. In the Vercel project settings, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `SECRET_KEY` for each environment you plan to deploy. Generate the secret with `python -c "import secrets; print(secrets.token_hex(32))"`. Database TLS certificate and hostname verification are enabled on Vercel. If your provider uses a private CA, supply its CA file in the deployment and set `DB_SSL_CA` to that file's path.
-4. From a trusted workstation with the project's Python dependencies installed, export the database settings for the target environment and initialize the tables once:
-
-   ```bash
-   VERCEL=1 python -m flask --app app init-db
-   ```
-
-   The initialization account needs table creation privileges. The deployed app needs read and write access to the application tables. The Vercel function connects to the existing schema at request time.
-5. Deploy from Vercel and verify signup, sign-in, and both camera rounds over HTTPS.
-
-The Vercel deployment uses timing rules. Model downloading is supported by the local server. For password-reset delivery, configure the `MAIL_*` settings for an SMTP service reachable from the deployment. Replace any previously committed credentials with new credentials in the provider's settings before deploying.
-
-If Vercel shows `FUNCTION_INVOCATION_FAILED`, open the deployment's Runtime Logs and look up the request ID from the error page. Check that `SECRET_KEY` is set for the deployment's target (Production or Preview), then redeploy after changing it. The home page can load without a key, while account and assessment routes display a setup message until the key is set.
