@@ -72,14 +72,10 @@ if (navigator.mediaDevices?.getUserMedia) {
 assessmentForm?.addEventListener('submit', event => {
     stopCamera();
     const form = event.currentTarget;
-    if (form.elements.mode.value === 'model') {
-        form.querySelector('.mode-status').hidden = false;
-    }
     form.querySelector('button[type="submit"]').disabled = true;
 });
 window.addEventListener('pagehide', stopCamera);
 window.addEventListener('pageshow', event => {
     if (!event.persisted || !assessmentForm) return;
     assessmentForm.querySelector('button[type="submit"]').disabled = false;
-    assessmentForm.querySelector('.mode-status').hidden = true;
 });

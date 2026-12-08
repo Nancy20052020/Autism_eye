@@ -278,18 +278,18 @@
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-value">{{ confidence }}%</div>
-                <div class="stat-label">Model Confidence</div>
+                <div class="stat-label">Confidence</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value">{{ accuracy }}%</div>
-                <div class="stat-label">Model Accuracy</div>
+                <div class="stat-label">Accuracy</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value">{{ probability }}%</div>
                 <div class="stat-label">Probability Score</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">{% if model_used %}AI{% else %}Rule{% endif %}</div>
+                <div class="stat-value">Timing rules</div>
                 <div class="stat-label">Analysis Method</div>
             </div>
         </div>
@@ -351,13 +351,10 @@
         
         <div class="technical-info">
             <h4>Technical Information</h4>
-            <p><strong>Analysis Method:</strong> {% if model_used %}Deep Learning Neural Network{% else %}Rule-based Classification System{% endif %}</p>
+            <p><strong>Analysis Method:</strong> Timing rules</p>
             <p><strong>Assessment Type:</strong> Eye Tracking Gaze Pattern Analysis</p>
             <p><strong>Data Points:</strong> Gaze duration, focus ratios, pattern consistency</p>
             <p><strong>Rounds Completed:</strong> 2/2</p>
-            {% if model_used %}
-            <p><strong>Model:</strong> Trained on autism spectrum disorder eye tracking datasets</p>
-            {% endif %}
             
             <div class="disclaimer">
                 <strong>Important Disclaimer:</strong> This tool provides preliminary screening results and should not be used as a definitive diagnostic tool. Please consult with healthcare professionals for proper evaluation and diagnosis.
