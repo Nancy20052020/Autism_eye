@@ -45,9 +45,10 @@
             <div class="score-description">
                 <h2 id="report-score-heading">{{ final_result }}</h2>
                 <p>Method <strong>Timing rules</strong></p>
-                <p class="report-context">This educational result comes from gaze timings across both rounds. These timing rules cannot diagnose or rule out autism.</p>
+                <p class="report-context">The Low, Moderate, and High categories describe how closely the viewing times matched this activity's rules. They cannot estimate the likelihood or severity of autism. An autism diagnosis requires a clinical evaluation.</p>
             </div>
             <div class="score-reading">
+                <span class="score-caption">Timing score</span>
                 <div class="score-number">{{ probability|int if probability == probability|int else probability }} <span>/ 100</span></div>
                 <div class="score-scale" aria-hidden="true">
                     <span style="--score-width: {{ probability }}%"></span>
